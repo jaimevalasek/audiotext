@@ -484,11 +484,25 @@ async fn library_audio(state: State<'_, AppState>, id: String) -> AppResult<taur
         ));
     };
 
+    // The `audio_played` budget is measured from this duration, and the event
+    // used to carry only a byte count — so the benchmark filtered on
+    // `duration_ms` and found nothing, and the 3-second gate reported "sem
+    // amostras" no matter how much the app was used.
+    //
+    // What this covers is the read, which is the part of "Play to first audio"
+    // the core can see; decoding and starting playback happen in the window,
+    // after this returns. It is a floor for that budget rather than the whole
+    // of it, and a floor that can actually collect samples beats a gate that
+    // never fires.
+    let started = std::time::Instant::now();
+
     match audio::read_kept(&state.storage.kept_audio_dir(), &filename) {
         Ok(bytes) => {
-            state
-                .events
-                .record(Event::ok(EventKind::AudioPlayed).with_bytes(bytes.len() as u64));
+            state.events.record(
+                Event::ok(EventKind::AudioPlayed)
+                    .with_duration(started.elapsed().as_millis() as u64)
+                    .with_bytes(bytes.len() as u64),
+            );
             Ok(tauri::ipc::Response::new(bytes))
         }
         Err(error) => {
@@ -1681,10 +1695,29 @@ async fn transcribe_current(
         return fail_capture(app, state, AppError::new(ErrorCode::TranscriptionFailed)).await;
     };
 
+    // The budget this feeds is not a flat ceiling: the PRD scopes it to
+    // "capturas de ate 60 segundos", and a three-minute recording is simply
+    // outside what it promises. Without the capture size in the log the
+    // benchmark cannot honour that scope, so it averaged every length together
+    // and failed the gate on work the budget never covered.
+    //
+    // The size stands in for the length because the format is fixed upstream:
+    // 16 kHz mono 16-bit, so 32 000 bytes is one second. Recording the bytes
+    // keeps the log to sizes and durations — no new kind of fact about what
+    // the user said.
+    let captured_bytes = std::fs::metadata(&wav_path).map(|meta| meta.len()).ok();
+
     // Measured here rather than inside the provider: what the budget is about
     // is the wait the user actually sits through, which includes reading the
     // file and starting the sidecar (AC-AAT-experience-06).
     let started = std::time::Instant::now();
+
+    let record = |event: Event| {
+        state.events.record(match captured_bytes {
+            Some(bytes) => event.with_bytes(bytes),
+            None => event,
+        });
+    };
 
     match state.stt.transcribe(&wav_path).await {
         Ok(transcription) => {
@@ -1692,7 +1725,7 @@ async fn transcribe_current(
             flow.transcription_completed(transcription.text, transcription.language)?;
             let snapshot = flow.snapshot();
             drop(flow);
-            state.events.record(
+            record(
                 Event::ok(EventKind::TranscriptionCompleted)
                     .with_duration(started.elapsed().as_millis() as u64),
             );
@@ -1700,7 +1733,7 @@ async fn transcribe_current(
             Ok(snapshot)
         }
         Err(error) => {
-            state.events.record(
+            record(
                 Event::failed(EventKind::TranscriptionCompleted, error.code)
                     .with_duration(started.elapsed().as_millis() as u64),
             );

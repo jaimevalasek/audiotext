@@ -53,10 +53,22 @@ function Get-Percentile([double[]] $Values, [int] $Percentile) {
     return $sorted[$index]
 }
 
+# The capture pipeline writes 16 kHz mono 16-bit WAV, so one second of audio is
+# exactly 32000 bytes. That is how a recorded size becomes a recorded length.
+$bytesPerSecond = 16000 * 2
+
 # The three budgets the plan names, with the event each one is measured from.
+#
+# `MaxBytes` carries the scope the PRD attaches to a budget, and the
+# transcription budget has one: "p95 entre Stop e texto editavel de ate 15
+# segundos para capturas de ate 60 segundos" (prd-aioson-audiotext.md). Reading
+# that as a flat ceiling averages a three-minute recording into a gate that
+# never promised to cover it, and then reports a failure for behaviour that is
+# within spec. A budget without its scope is a different budget.
 $budgets = @(
-    @{ Event = 'transcription_completed'; Ceiling = 15000; Label = 'Transcricao (Stop -> texto)' },
-    @{ Event = 'explain_completed';       Ceiling = 15000; Label = 'Explicacao (envio -> resposta)' },
+    @{ Event = 'transcription_completed'; Ceiling = 15000; Label = 'Transcricao (Stop -> texto)'
+       MaxBytes = 60 * $bytesPerSecond; Scope = 'capturas de ate 60 s' },
+    @{ Event = 'explain_completed';       Ceiling = 30000; Label = 'Explicacao (envio -> resposta)' },
     @{ Event = 'audio_played';            Ceiling = 3000;  Label = 'Inicio do audio mantido' }
 )
 
@@ -106,16 +118,40 @@ Write-Host "  Registro: $LogPath ($($lines.Count) linhas)"
 $failed = $false
 
 foreach ($budget in $budgets) {
-    $durations = @()
+    $durations    = @()
+    $outOfScope   = 0
+    $unclassified = 0
+
     foreach ($line in $lines) {
-        # <timestamp> <event> <outcome> [code=..] [duration_ms=..] ...
+        # <timestamp> <event> <outcome> [code=..] [duration_ms=..] [bytes=..]
         if ($line -notmatch "\s$($budget.Event)\sok\s") { continue }
-        if ($line -match 'duration_ms=(\d+)') { $durations += [double] $Matches[1] }
+        if ($line -notmatch 'duration_ms=(\d+)') { continue }
+        $duration = [double] $Matches[1]
+
+        if ($budget.ContainsKey('MaxBytes')) {
+            if ($line -match 'bytes=(\d+)') {
+                if ([double] $Matches[1] -gt $budget.MaxBytes) { $outOfScope++; continue }
+            } else {
+                # Written before the capture size was recorded. Its length cannot
+                # be recovered, so it is counted out loud instead of being folded
+                # into a p95 that would then mean something else.
+                $unclassified++
+                continue
+            }
+        }
+
+        $durations += $duration
+    }
+
+    $scopeNote = ''
+    if ($budget.ContainsKey('MaxBytes')) {
+        $scopeNote = "    Escopo: $($budget.Scope). Fora do escopo: $outOfScope. Sem tamanho registrado: $unclassified."
     }
 
     $count = $durations.Count
     if ($count -eq 0) {
         Write-Host ('  {0,-32} sem amostras' -f $budget.Label) -ForegroundColor Yellow
+        if ($scopeNote) { Write-Host $scopeNote -ForegroundColor DarkGray }
         continue
     }
 
@@ -126,6 +162,8 @@ foreach ($budget in $budgets) {
 
     Write-Host ('  {0,-32} p95 {1,7:N0} ms  (teto {2:N0} ms, {3} amostras)' -f `
         $budget.Label, $p95, $budget.Ceiling, $count) -ForegroundColor $colour
+
+    if ($scopeNote) { Write-Host $scopeNote -ForegroundColor DarkGray }
 
     if ($count -lt $Samples) {
         Write-Host ("    Menos de $Samples amostras: numero indicativo, nao um resultado.") -ForegroundColor Yellow

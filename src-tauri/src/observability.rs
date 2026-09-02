@@ -317,6 +317,40 @@ mod tests {
         assert_eq!(line, "T capture_started ok");
     }
 
+    /// `scripts/benchmark-windows.ps1` parses this exact line shape, and it
+    /// needs both halves: `duration_ms` is the p95, and `bytes` is how the
+    /// capture length is recovered so the budget can keep the scope the PRD
+    /// gives it — 15 s for captures of up to 60 seconds, not 15 s for any
+    /// recording. Drop the size here and that gate silently widens back into
+    /// the flat ceiling that failed on three-minute captures it never covered.
+    #[test]
+    fn a_transcription_line_carries_both_the_duration_and_the_capture_size() {
+        let line = render(
+            &Event::ok(EventKind::TranscriptionCompleted)
+                .with_duration(8_498)
+                .with_bytes(1_920_044),
+            "T",
+        );
+        assert_eq!(
+            line,
+            "T transcription_completed ok duration_ms=8498 bytes=1920044"
+        );
+    }
+
+    /// This event carried only a size for a while, so the 3-second budget
+    /// filtered on a `duration_ms` that was never written and reported "sem
+    /// amostras" however much the app was used.
+    #[test]
+    fn a_played_audio_line_carries_a_duration_the_budget_can_read() {
+        let line = render(
+            &Event::ok(EventKind::AudioPlayed)
+                .with_duration(12)
+                .with_bytes(1_338_924),
+            "T",
+        );
+        assert_eq!(line, "T audio_played ok duration_ms=12 bytes=1338924");
+    }
+
     #[test]
     fn the_code_token_matches_what_the_window_receives() {
         assert_eq!(code_token(ErrorCode::LlmRateLimited), "llm_rate_limited");

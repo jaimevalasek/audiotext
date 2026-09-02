@@ -26,6 +26,33 @@ const MAX_TRANSCRIPT_CHARS: usize = 200_000;
 /// the UI at all.
 const MAX_DIAGNOSTIC_BYTES: usize = 8 * 1024;
 
+/// Threads the sidecar is told to use.
+///
+/// whisper.cpp defaults to `min(4, cores)` and never looks again, which leaves
+/// most of an eight-core machine idle. Measured here on a 60-second capture —
+/// the exact length the transcription budget is scoped to — the small q5_1
+/// model takes 11.2 s at four threads and 8.5 s at eight.
+///
+/// It does not keep paying: sixteen threads shaved a further 5% over eight,
+/// and buying that would cost the other half of AC-AAT-experience-06, which
+/// asks for a window that still scrolls and a Cancel that still answers while
+/// the sidecar runs. Saturating every logical CPU is how that stops being true.
+///
+/// Half the logical count approximates the physical cores on SMT hardware, the
+/// floor keeps small machines at the upstream default rather than below it, and
+/// the final clamp keeps a one- or two-thread box from being oversubscribed.
+fn clamp_threads(logical: usize) -> usize {
+    (logical / 2).clamp(4, 8).min(logical.max(1))
+}
+
+fn worker_threads() -> usize {
+    clamp_threads(
+        std::thread::available_parallelism()
+            .map(|count| count.get())
+            .unwrap_or(4),
+    )
+}
+
 pub struct WhisperCliProvider {
     store: Arc<ModelStore>,
     /// Managed directory for the sidecar's `-of` output file.
@@ -87,6 +114,8 @@ impl SttProvider for WhisperCliProvider {
             .arg(&output_prefix)
             .arg("--no-timestamps")
             .arg("--no-prints")
+            .arg("--threads")
+            .arg(worker_threads().to_string())
             .current_dir(&self.work_dir)
             .stdin(Stdio::null())
             // The transcript is written to a file by `--output-file`. Piping
@@ -208,5 +237,42 @@ fn cleanup(path: &Path) {
         if let Err(error) = std::fs::remove_file(path) {
             tracing::warn!(target: "stt", kind = ?error.kind(), "temporary transcript not removed");
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::clamp_threads;
+
+    #[test]
+    fn thread_count_uses_half_the_logical_cpus_and_stops_at_eight() {
+        // The reference machine: eight physical cores behind sixteen threads.
+        assert_eq!(clamp_threads(16), 8);
+        assert_eq!(clamp_threads(12), 6);
+        assert_eq!(clamp_threads(8), 4);
+    }
+
+    #[test]
+    fn thread_count_never_drops_below_the_upstream_default_on_small_machines() {
+        // whisper.cpp itself would use min(4, cores) here. Half of four is two,
+        // and shipping a change that makes a small machine slower than the
+        // stock sidecar would be a regression wearing an optimisation's name.
+        assert_eq!(clamp_threads(4), 4);
+        assert_eq!(clamp_threads(6), 4);
+    }
+
+    #[test]
+    fn thread_count_never_oversubscribes_a_tiny_machine() {
+        assert_eq!(clamp_threads(2), 2);
+        assert_eq!(clamp_threads(1), 1);
+        // available_parallelism() cannot return zero, but the clamp must not
+        // hand the sidecar a zero if that assumption ever changes.
+        assert_eq!(clamp_threads(0), 1);
+    }
+
+    #[test]
+    fn thread_count_stays_within_eight_however_wide_the_machine_is() {
+        assert_eq!(clamp_threads(64), 8);
+        assert_eq!(clamp_threads(256), 8);
     }
 }
