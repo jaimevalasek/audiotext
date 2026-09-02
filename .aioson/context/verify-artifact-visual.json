@@ -1,0 +1,73 @@
+{
+  "generator": "aioson verify:artifact@1.0.0",
+  "kind": "visual",
+  "slug": null,
+  "root": "C:\\dev\\playapps\\aioson-audiotext",
+  "mode": "advisory",
+  "ok": true,
+  "blocking": false,
+  "issues": [],
+  "warnings": [
+    "token adherence 47% (182 tokenized vs 209 literal values) — hardcoded colors and sizes are how a design system drifts",
+    "118 spacing values off the 4px grid (gap: 18px, padding: 18px, gap: 10px, padding: 14px, …) — systemless rhythm is the most visible amateur tell"
+  ],
+  "checks": [
+    {
+      "id": "visual",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "metrics": {
+    "declarations": 1111,
+    "token_adherence_pct": 47,
+    "tokenized_values": 182,
+    "literal_values": 209,
+    "spacing_on_grid": 87,
+    "spacing_off_grid": 118,
+    "depth_strategies": [
+      "borders",
+      "shadows"
+    ],
+    "depth_counts": {
+      "borders": 48,
+      "shadows": 13,
+      "blur": 2
+    },
+    "font_families": [],
+    "keyframes": 5,
+    "animated_declarations": 5,
+    "reduced_motion_handled": true,
+    "states_present": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus"
+    ],
+    "states_missing": [],
+    "interactive_surface": false,
+    "max_card_nesting": 0,
+    "max_card_sibling_run": 0,
+    "card_sibling_class": null,
+    "emoji_glyphs": [],
+    "em_dash_prose": 0,
+    "prototype_anchors": false,
+    "primary_marker": false,
+    "tour_marker": false,
+    "media_elements": 0,
+    "native_dialog_calls": [],
+    "structured_inputs_without_semantics": [],
+    "destructive_controls": 0,
+    "dialog_machinery": true,
+    "kanban_surface": false,
+    "dnd_markers": false,
+    "management_surface": false,
+    "widget_markers": true,
+    "files": [
+      "src/styles/app.css",
+      "src/styles/tokens.css"
+    ]
+  },
+  "exitCode": 0
+}

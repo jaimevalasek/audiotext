@@ -1,0 +1,138 @@
+{
+  "schema_version": "review-report/v1",
+  "packet_id": "sha256:4081a2b64beffdebcd953441d7a772213cb9e0150877ec369014e639e391a13b",
+  "feature_slug": "aioson-audiotext",
+  "agent": "briefing-refiner",
+  "profile": "framing",
+  "review_mode": "independent_review",
+  "artifact": {
+    "path": ".aioson/briefings/aioson-audiotext/briefings.md",
+    "sha256": "78125ad0e94936ff0dfc7e0cce4b0d270812b0ea0a1cd414a0ff75cca6446f8b"
+  },
+  "passes_completed": 2,
+  "review_status": "decision_required",
+  "summary": "O briefing separa problema e solução, identifica um usuário local em momentos concretos, preserva as 13 promessas e inclui falsificação, falhas e fora de escopo. A experiência futura agora possui protótipo próprio verificado. O handoff continua dependente de decisões do owner sobre forma do V1, plataforma, providers, consentimento, áudio e direção visual, além da posterior sincronização do contexto web_app/Node para desktop_app/Rust.",
+  "findings": [
+    {
+      "id": "REVIEW-REFINER-001",
+      "lens": "scope",
+      "status": "decision_required",
+      "severity": "warning",
+      "description": "O menor resultado coerente está bem descrito, mas ainda não é autoridade: forma de organização, plataforma inicial e retenção do áudio mudam objetos, matriz de entrega e ciclo de dados.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/briefings.md",
+          "detail": "Proposed solution recomenda biblioteca e descarte com Keep; Context marca Windows 11 como inferência; Open questions preserva as escolhas."
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/refinement-findings.json",
+          "detail": "F1, F2 e F6 apresentam alternativas reais e consequências sem duplicar board no núcleo recomendado."
+        }
+      ],
+      "impact": "Se Product inferir essas escolhas, pode criar um Kanban completo, prometer três plataformas ou armazenar áudio sensível sem consentimento explícito.",
+      "recommendation": "O owner deve decidir F1, F2 e F6 no review.html; a recomendação é biblioteca local, Windows 11 first e descarte após transcrição com Keep por item.",
+      "alternatives": [
+        "Utilitário efêmero, multiplataforma no V1 ou retenção por prazo.",
+        "Workspace/board como modelo primário e áudio sempre preservado."
+      ],
+      "confidence": "high",
+      "owner": "product-owner",
+      "residual_risk": "Mesmo com o recorte recomendado, export/restore e limpeza pós-crash ainda precisarão de critérios observáveis no PRD e no plano."
+    },
+    {
+      "id": "REVIEW-REFINER-002",
+      "lens": "assumptions",
+      "status": "decision_required",
+      "severity": "warning",
+      "description": "A estratégia de STT/LLM/TTS e a autorização do clipboard permanecem as maiores suposições de privacidade e viabilidade. Kokoro upstream lista pt-BR, mas o provider atual do Play é en-US e não prova naturalidade no runtime standalone.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/briefings.md",
+          "detail": "Providers e Risks separam caminhos local/remoto e proíbem dependência do Play, mas não escolhem o envelope inicial."
+        },
+        {
+          "type": "research-cache",
+          "path": "researchs/aioson-audiotext-desktop-feasibility/summary.md",
+          "detail": "Registra suporte upstream, limites da implementação atual e necessidade de spike pt-BR."
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/refinement-findings.json",
+          "detail": "F3 e F4 tornam híbrido local-first e preview com trusted mode recomendações comparáveis a caminhos remoto-first e local-only."
+        }
+      ],
+      "impact": "Uma decisão implícita pode enviar áudio/clipboard externamente, ampliar modelos e installer ou prometer fala pt-BR sem qualidade comprovada.",
+      "recommendation": "Selecionar F3 e F4 no review: híbrido local-first e preview/consentimento inicial com trusted mode explícito e reversível.",
+      "alternatives": [
+        "APIs remotas para os três providers com confirmação em toda chamada.",
+        "Processamento integralmente local, aceitando maior requisito de hardware e packaging."
+      ],
+      "confidence": "high",
+      "owner": "product-owner",
+      "residual_risk": "O spike pode trocar o provider TTS e o tamanho do modelo sem alterar o job; Product deve vincular aceite a qualidade, latência, licença e recuperação."
+    },
+    {
+      "id": "REVIEW-REFINER-003",
+      "lens": "future-state",
+      "status": "decision_required",
+      "severity": "warning",
+      "description": "A jornada futura, incluindo estados vazios, erro, permissão, retry, provenance, CRUD, archive/restore, providers e responsividade, agora está materializada. Porém a aprovação congelará uma direção intent-first que o owner ainda não aceitou.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/prototype-manifest.md",
+          "detail": "Inventário e interações cobrem captura, áudio, ideias, explicação, providers, coleções, tags e chrome; identity e design_skill permanecem none."
+        },
+        {
+          "type": "command",
+          "command": "aioson verify:artifact . --kind=visual --slug=aioson-audiotext --advisory",
+          "status": "passed",
+          "detail": "Retornou OK; avisos consultivos de tokens/rhythm foram preservados no manifesto."
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/refinement-findings.json",
+          "detail": "F7 explica que aprovar congelará a direção atual e oferece referências ou design skill como alternativas legítimas."
+        }
+      ],
+      "impact": "Aprovar sem selecionar F7 pode transformar uma direção visual provisória em contrato sem consentimento consciente.",
+      "recommendation": "Revisar o prototype.html e selecionar F7. A recomendação é aceitar o caderno técnico claro atual se layout, estados e assinatura estiverem alinhados à intenção.",
+      "alternatives": [
+        "Fornecer referências para identity extraction antes da aprovação.",
+        "Escolher uma design skill e solicitar uma nova passagem limitada do protótipo."
+      ],
+      "confidence": "high",
+      "owner": "product-owner",
+      "residual_risk": "Mesmo aprovado, o protótipo continua mock-only e não prova latência, captura nativa, persistência ou qualidade de voz."
+    },
+    {
+      "id": "REVIEW-REFINER-004",
+      "lens": "ownership",
+      "status": "open",
+      "severity": "warning",
+      "description": "O contexto de projeto contradiz a autoridade conversacional e o briefing: project_type web_app e framework Node versus aplicativo desktop standalone com núcleo Rust.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/project.context.md",
+          "detail": "Frontmatter atual declara web_app, Node e framework_installed false."
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/briefings.md",
+          "detail": "Context, PROM-001/PROM-013 e Identified gaps estabelecem desktop Rust standalone e registram a divergência."
+        }
+      ],
+      "impact": "Downstream pode selecionar regras, comandos e runtime incorretos, mesmo com o PRD conceitualmente correto.",
+      "recommendation": "Sincronizar o contexto para desktop_app/Rust pelo fluxo responsável antes do planejamento técnico, preservando play_integration false e sem aplicar contrato Play.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "setup",
+      "residual_risk": "Enquanto o contexto estiver stale, roteamento e detecção de stack continuam suscetíveis a falsos pressupostos."
+    }
+  ],
+  "completed_at": "2026-08-09T04:16:39.1863696Z"
+}

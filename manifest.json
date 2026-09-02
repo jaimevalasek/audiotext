@@ -1,0 +1,9 @@
+{
+  "description": "Audio to text central de audio to text pessoal",
+  "name": "A-Audiotext",
+  "packages": [],
+  "play_integration": false,
+  "slug": "aioson-audiotext",
+  "systems": [],
+  "version": "0.1.0"
+}

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "provider": "whisper-cpp-local",
+  "note": "Pins resolved from the official whisper.cpp release and the upstream ggerganov/whisper.cpp model repository on 2026-08-10. The legacy AIOSON Play pin was deliberately not copied. Every checksum below must verify before an asset is promoted out of its .part file.",
+  "runtime": {
+    "id": "whisper-cli-win-x64-cpu",
+    "version": "v1.9.2",
+    "releasedAt": "2026-08-04",
+    "origin": "https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.2/whisper-bin-x64.zip",
+    "archive": "zip",
+    "sizeBytes": 8194445,
+    "sha256": "49dcc16de826f20bd53d44f947a1ae49dfa81f86cad67a64d80820cb192d674a",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/ggml-org/whisper.cpp/blob/master/LICENSE",
+    "executable": "whisper-cli.exe",
+    "comment": "CPU build without BLAS. The reference hardware is an 8-core i7-10700F with no discrete accelerator, so the BLAS variant would add 12 MiB of download for no measured gain until the benchmark says otherwise."
+  },
+  "models": [
+    {
+      "id": "ggml-small-q5_1",
+      "label": "Whisper small quantizado (q5_1)",
+      "multilingual": true,
+      "origin": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin",
+      "filename": "ggml-small-q5_1.bin",
+      "sizeBytes": 190085487,
+      "sha256": "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb",
+      "license": "MIT",
+      "candidate": true
+    },
+    {
+      "id": "ggml-large-v3-turbo-q5_0",
+      "label": "Whisper large-v3-turbo quantizado (q5_0)",
+      "multilingual": true,
+      "origin": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin",
+      "filename": "ggml-large-v3-turbo-q5_0.bin",
+      "sizeBytes": 574041195,
+      "sha256": "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
+      "license": "MIT",
+      "candidate": true
+    }
+  ],
+  "selection": {
+    "status": "pending_benchmark",
+    "selected": null,
+    "rule": "Phase 1 runs the fixed pt-BR corpus against both candidates and keeps the smaller variant that meets intelligibility and the p95 budget. Only the selected id stays marked as production once the benchmark is recorded.",
+    "language": "pt"
+  }
+}

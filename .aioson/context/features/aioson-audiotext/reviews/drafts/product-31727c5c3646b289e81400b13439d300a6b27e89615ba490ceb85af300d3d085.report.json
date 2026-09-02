@@ -1,0 +1,135 @@
+{
+  "schema_version": "review-report/v1",
+  "packet_id": "sha256:31727c5c3646b289e81400b13439d300a6b27e89615ba490ceb85af300d3d085",
+  "feature_slug": "aioson-audiotext",
+  "agent": "product",
+  "profile": "framing",
+  "review_mode": "self_review",
+  "artifact": {
+    "path": ".aioson/context/prd-aioson-audiotext.md",
+    "sha256": "9b0a265ea15f54c2a51dc2a1550ff469ecdae0e018c50007ff0bd86209efb89c"
+  },
+  "passes_completed": 2,
+  "review_status": "pass",
+  "summary": "Os dois passes confirmam um produto específico e executável: dois gestos rápidos alimentam uma biblioteca local única, com proveniência, privacidade e recuperação explícitas. As 13 promessas aparecem uma vez, nove capacidades possuem encaixe greenfield e 43 critérios observáveis, e as 41 interações do protótipo aprovado estão rastreadas. Não resta decisão de produto bloqueante; casca, variante Whisper, perfil de benchmark e resultado do spike Kokoro são validações downstream dentro de limites já definidos.",
+  "findings": [
+    {
+      "id": "REVIEW-PRODUCT-001",
+      "lens": "scope",
+      "status": "resolved",
+      "severity": "info",
+      "description": "O PRD preserva o menor recorte coerente: captura por voz e compreensão do clipboard convergem em uma biblioteca local, enquanto board, sync, colaboração, reuniões longas e automação autônoma permanecem explicitamente fora.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-aioson-audiotext.md",
+          "detail": "Vision, Feature Capability Map, MVP scope e Out of scope descrevem um usuário local em momentos concretos e separam Core, deferrals e gates técnicos."
+        },
+        {
+          "type": "decision",
+          "path": ".aioson/briefings/aioson-audiotext/refinement-report.md",
+          "detail": "F1 a F8 estão applied e binding; biblioteca, Windows 11, híbrido local-first, consentimento, toggle, descarte com Keep, direção visual e runtime standalone foram incorporados."
+        },
+        {
+          "type": "command",
+          "command": "trace check over PRD sections",
+          "status": "passed",
+          "detail": "PROM-001 a PROM-013 aparecem uma vez; nove CAPs possuem Current System Fit e ao menos um AC."
+        }
+      ],
+      "impact": "Sheldon pode desafiar precisão e cobertura sem reabrir a forma do produto nem transformar possibilidades em V1.",
+      "recommendation": "Preservar os nove CAPs e os cortes explícitos; qualquer promoção de board, sync, providers adicionais ou reuniões longas volta ao owner como novo escopo.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "product",
+      "residual_risk": "O piloto pode mostrar que cinco minutos de captura ou os budgets iniciais precisam mudar; alteração material permanece owner-owned e não autoriza expandir o objeto central."
+    },
+    {
+      "id": "REVIEW-PRODUCT-002",
+      "lens": "future-state",
+      "status": "resolved",
+      "severity": "info",
+      "description": "A experiência terminada cobre primeiro uso, retorno, vazios, cancelamento, falhas parciais, indisponibilidade de providers, retry, arquivo/lixeira, backup/restore, revogação de consentimento e degradação sem Play.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-aioson-audiotext.md",
+          "detail": "User flows, Trust and data boundaries e Acceptance Criteria tornam fonte/derivado, áudio temporário, segredo, endpoint, backup legível, crash e trusted mode observáveis."
+        },
+        {
+          "type": "command",
+          "command": "aioson prototype:check . --feature=aioson-audiotext --strict --json",
+          "status": "passed",
+          "detail": "Binding, ownership, manifest approved e 41 de 41 interações cobertas; identity permanece none de forma explícita."
+        },
+        {
+          "type": "research-cache",
+          "path": "researchs/aioson-audiotext-desktop-feasibility/summary.md",
+          "detail": "Confirma viabilidade e limitações: Tauri/Whisper são plausíveis, Kokoro upstream possui vozes pt-BR, mas o provider do Play continua en-US e exige spike próprio."
+        }
+      ],
+      "impact": "Falhas de microfone, STT, LLM, TTS, persistência ou restore não apagam a fonte nem simulam sucesso; o caminho local útil sobrevive à indisponibilidade externa.",
+      "recommendation": "Planner e QA devem tratar os estados negativos e o gate Kokoro/fallback como parte das mesmas fatias verticais, não como acabamento posterior.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "planner",
+      "residual_risk": "Qualidade de voz, latência e consumo ainda não estão comprovados; os budgets são hipóteses de release que precisam de benchmark e listening test reais."
+    },
+    {
+      "id": "REVIEW-PRODUCT-003",
+      "lens": "ownership",
+      "status": "resolved",
+      "severity": "info",
+      "description": "Autoridade, baseline e ownership estão coerentes: o contexto foi corrigido para desktop_app/Rust, o projeto é greenfield, implementações do Play são apenas evidência externa e o protótipo feature-owned é a única autoridade visual.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/project.context.md",
+          "detail": "Declara desktop_app, Rust, MEDIUM e framework_installed false, preservando o produto standalone."
+        },
+        {
+          "type": "artifact",
+          "path": "manifest.json",
+          "detail": "Declara play_integration false, packages e systems vazios."
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-aioson-audiotext.md",
+          "detail": "Cada CAP possui decisão new baseada na ausência de Cargo.toml/src/src-tauri/tests; paths do Play são nomeados como outro produto e nunca como implementação atual."
+        }
+      ],
+      "impact": "Downstream não deve aplicar contrato Play, presumir Node nem copiar comportamento externo como se já existisse no AudioText.",
+      "recommendation": "Sheldon deve revisar este mesmo PRD e, após aprová-lo com hash atual, Planner escolhe apenas as decisões técnicas ainda abertas.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "O validador de cadeia ainda alerta que fontes conversacionais ficam fora de plans/ e que Sheldon/plan estão ausentes; o primeiro é uma limitação consultiva do source-pack, e os demais são os próximos gates esperados."
+    },
+    {
+      "id": "REVIEW-PRODUCT-004",
+      "lens": "assumptions",
+      "status": "deferred",
+      "severity": "warning",
+      "description": "Cinco minutos de captura e os budgets de overlay, Stop até texto, geração e playback são metas iniciais falsificáveis, não baseline já demonstrado.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-aioson-audiotext.md",
+          "detail": "MVP scope define o limite seguro e Success metrics rotula explicitamente todos os números como hipóteses de aceitação."
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/briefings.md",
+          "detail": "Identified gaps e Open questions exigem benchmark real e proíbem apresentar desempenho ou qualidade pt-BR como comprovados."
+        }
+      ],
+      "impact": "Hardware ou corpus real podem exigir troca de modelo/provider ou renegociação de um budget antes da liberação, sem alterar os dois jobs nem a biblioteca.",
+      "recommendation": "Medir no perfil Windows 11 nomeado pelo Planner; se um limite de produto precisar mudar materialmente, retornar ao owner com evidência antes de editar o PRD.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "planner",
+      "residual_risk": "Até os spikes, classificação MEDIUM reflete amplitude e risco, não certeza de desempenho."
+    }
+  ],
+  "completed_at": "2026-08-09T05:39:00.000Z"
+}

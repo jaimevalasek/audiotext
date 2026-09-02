@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "mode": "feature",
+  "classification": "MEDIUM",
+  "sequence": [
+    "product",
+    "sheldon",
+    "planner",
+    "dev",
+    "qa"
+  ],
+  "current": "dev",
+  "next": "dev",
+  "completed": [
+    "product",
+    "sheldon",
+    "planner"
+  ],
+  "skipped": [],
+  "featureSlug": "aioson-audiotext",
+  "detour": null,
+  "updatedAt": "2026-08-15T23:04:41.632Z",
+  "last_workflow_event_at": 1786835081221
+}

@@ -1,0 +1,62 @@
+{
+  "packet_id": "sha256:99381fc37bd33874d93d72fa694c0c689e6f96fe44a69f7d4b0a9bf02c258ccf",
+  "schema_version": "review-packet/v1",
+  "feature_slug": "aioson-audiotext",
+  "agent": "sheldon",
+  "profile": "specification",
+  "review_mode": "independent_review",
+  "artifact": {
+    "path": ".aioson/context/prd-aioson-audiotext.md",
+    "sha256": "76799d05c9fa8f8a87aa1d2553da78d2fed6fca54fd2584226e80dbc24ffe1a1",
+    "bytes": 40721
+  },
+  "authorities": [
+    {
+      "kind": "project-context",
+      "path": ".aioson/context/project.context.md",
+      "sha256": "3bd237fb95589bbb993489f6ebb9c4cf478cfbc38b805592866666c4a2f204c6",
+      "bytes": 1003
+    },
+    {
+      "kind": "briefing",
+      "path": ".aioson/briefings/aioson-audiotext/briefings.md",
+      "sha256": "386736bfc61f96d93a4c5c535e9a1d33c74878a5d329ea6382f8f8f81be4da3e",
+      "bytes": 29240
+    },
+    {
+      "kind": "briefing-refinement",
+      "path": ".aioson/briefings/aioson-audiotext/refinement-report.md",
+      "sha256": "50723f81292a0054e4ec601d56ad46f7a7bb1a85e674a6f0ffbe069d35c9b10b",
+      "bytes": 6161
+    },
+    {
+      "kind": "prototype",
+      "path": ".aioson/briefings/aioson-audiotext/prototype.html",
+      "sha256": "32897dd1dd42ee33d59e69b298fcf46c7841f25a47dab563361544633a3db909",
+      "bytes": 84214
+    },
+    {
+      "kind": "prototype-manifest",
+      "path": ".aioson/briefings/aioson-audiotext/prototype-manifest.md",
+      "sha256": "9f7d50d53cea6123fe218e16516fba78b5bbfe6a54131c88a3917d1846953527",
+      "bytes": 11776
+    },
+    {
+      "kind": "scope-expansion",
+      "path": ".aioson/context/features/aioson-audiotext/scope-expansion.md",
+      "sha256": "cfc7fc7eba9e62297c613e40c7ec7d34cda5048c9f660756f4d3029f1088d48d",
+      "bytes": 6610
+    }
+  ],
+  "reference_path": ".aioson/skills/process/review-intelligence/references/specification.md",
+  "challenge_lenses": [
+    "coverage",
+    "ambiguity",
+    "edge-cases",
+    "failure-modes",
+    "ownership",
+    "verifiability"
+  ],
+  "max_passes": 2,
+  "prepared_at": "2026-08-15T22:55:03.349Z"
+}

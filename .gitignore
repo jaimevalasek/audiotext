@@ -1,0 +1,72 @@
+# AIOSON — keep shared project memory and tool contracts
+!AGENTS.md
+!CLAUDE.md
+!OPENCODE.md
+!.claude/
+!.claude/**
+!.codex/
+!.codex/**
+!.aioson/
+!.aioson/**
+# AIOSON — managed framework files (do not commit)
+.aioson/config.md
+.aioson/locales/
+.aioson/skills/
+.aioson/schemas/
+.aioson/tasks/
+.aioson/templates/
+.aioson/advisors/
+.aioson/mcp/servers.md
+# AIOSON — user-installed skills (versioned with project)
+!.aioson/installed-skills/
+!.aioson/installed-skills/**
+# AIOSON — custom agents (versioned with project)
+!.aioson/my-agents/
+!.aioson/my-agents/**
+# AIOSON — local-only artifacts
+aioson-logs/
+aioson-models.json
+.aioson/backups/
+.aioson/cloud-imports/
+.aioson/runtime/
+.aioson/mcp/presets/
+.aioson/install.json
+.aioson/mcp/servers.local.json
+.aioson/profiler-reports/*
+!.aioson/profiler-reports/.gitkeep
+.claude/settings.local.json
+*:Zone.Identifier
+# AIOSON — shared agent scratch caches (local-only)
+mappings/
+researchs/
+squad-searches/
+
+# AudioText — dependencies and build outputs
+node_modules/
+dist/
+src-tauri/target/
+artifacts/
+*.tsbuildinfo
+
+# AudioText — local runtime data (never committed)
+src-tauri/models/
+src-tauri/resources/models/
+local-data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.log
+tmp-audio/
+tests/e2e/.wdio/
+tests/e2e/screenshots/
+# AIOSON — regenerable browser evidence (captures and walkthrough snapshots; the reports beside them stay tracked)
+.aioson/context/**/visual-screenshots/
+.aioson/context/**/browser/*/
+.aioson/briefings/**/browser/*/
+aios-qa-screenshots/
+
+# AIOSON — runtime criado em subdiretorios por CWD errado (nunca versionar)
+**/.aioson/runtime/
+
+# Tauri — schemas regenerados a cada build (fonte: src-tauri/capabilities/)
+src-tauri/gen/schemas/

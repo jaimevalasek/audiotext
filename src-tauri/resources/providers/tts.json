@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "state": "gated",
+  "_comment": [
+    "Este arquivo é a declaração do gate de voz pt-BR (PROM-011, AC-AAT-speak-03),",
+    "não um manifesto de instalação. Ele não tem checksums porque o pin só é",
+    "escolhido quando o gate roda: publicar um SHA-256 antes de ter o arquivo",
+    "seria inventar a evidência que o checksum existe para provar.",
+    "Quando o gate passar, este documento vira um manifesto no mesmo formato de",
+    "whisper.json — com origin, sizeBytes, sha256 e license por asset — e o",
+    "provider deixa de ser UnavailableTts em AppState. Nenhum código lê este",
+    "arquivo enquanto state for 'gated'."
+  ],
+  "candidate": {
+    "id": "kokoro-82m-ptbr",
+    "label": "Kokoro-82M pt-BR",
+    "engine": {
+      "project": "VoiRS",
+      "repository": "https://github.com/cool-japan/voirs",
+      "why": "Candidato Rust nativo, para manter a síntese no mesmo processo e sem runtime extra."
+    },
+    "model": {
+      "project": "Kokoro-82M",
+      "repository": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "voicesDoc": "https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md",
+      "langCode": "p",
+      "g2p": "pt-br"
+    },
+    "voices": ["pf_dora", "pm_alex", "pm_santa"]
+  },
+  "gates": [
+    {
+      "id": "licenca-sbom",
+      "requirement": "Licença do motor e do modelo compatíveis com distribuição local, com SBOM registrado."
+    },
+    {
+      "id": "instalacao",
+      "requirement": "Instalação com origem allowlisted, tamanho declarado e SHA-256 verificado antes da promoção, pelo mesmo ModelStore do Whisper."
+    },
+    {
+      "id": "recursos",
+      "requirement": "RAM residente até 1200 MiB e no máximo 4 núcleos no hardware de referência."
+    },
+    {
+      "id": "p95",
+      "requirement": "p95 do primeiro áudio até 3000 ms, medido no perfil de referência."
+    },
+    {
+      "id": "corpus",
+      "requirement": "Corpus fixo pt-BR em tests/fixtures/tts/pt_br_corpus.json, com prosa, números, negações e termos técnicos."
+    },
+    {
+      "id": "audicao",
+      "requirement": "Aceite de inteligibilidade escrito pelo owner, item a item. Nenhuma medição substitui esta."
+    }
+  ],
+  "fallback": {
+    "policy": "Se qualquer gate falhar, o V1 passa a usar exatamente um fallback externo, rotulado e consentido antes do primeiro envio, pelo mesmo trait TtsProvider. Nunca dois providers ativos, nunca troca silenciosa.",
+    "selected": null
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "schema_version": "review-report/v1",
+  "packet_id": "sha256:8def15889ddd7f47e6f4904d0f0e5df2390fc8c19e722570788c1e51350aa876",
+  "feature_slug": "aioson-audiotext",
+  "agent": "sheldon",
+  "profile": "specification",
+  "review_mode": "independent_review",
+  "artifact": {
+    "path": ".aioson/context/prd-aioson-audiotext.md",
+    "sha256": "e28a8882531c769c9b4c81ee31c0f47154e322bd6ed162b129546bd0399437de"
+  },
+  "passes_completed": 2,
+  "review_status": "pass",
+  "summary": "A revisão em dois passes aprovou o incremento de inserção explícita. PROM-003 agora cobre Copy e Inserir; AC-AAT-capture-07/08 definem alvo original, ação única, ausência de Enter, rejeição de destino obsoleto/protegido, fallback de clipboard e metadados efêmeros. O Current System Fit foi reconciliado com o código existente e o protótipo feature-owned permanece current com deviation explícita.",
+  "findings": [
+    {
+      "id": "REVIEW-SHELDON-INSERT-001",
+      "lens": "coverage",
+      "status": "resolved",
+      "severity": "info",
+      "description": "O incremento está rastreado da autorização conversacional até PROM-003, CAP-AAT-capture, AC-AAT-capture-07/08 e a deviation do protótipo.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/briefings.md",
+          "detail": "CONV-003 registra a autorização e PROM-003 permanece required."
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-aioson-audiotext.md",
+          "detail": "Source Coverage, Capability Map, user flow, prototype deviation e acceptance trace concordam."
+        },
+        {
+          "type": "command",
+          "command": "aioson prototype:check . --feature=aioson-audiotext --strict",
+          "status": "passed",
+          "detail": "Binding current e 41/41 interações originais cobertas; capture.insert está registrado como deviation aprovada."
+        }
+      ],
+      "impact": "Planner não precisa inferir se Inserir salva, envia Enter, escolhe outro alvo ou substitui Copy.",
+      "recommendation": "Mapear AC-AAT-capture-07/08 em uma única fatia vertical Windows.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "planner",
+      "residual_risk": "A capacidade depende do comportamento real de foco do Windows e exige smoke nativo."
+    },
+    {
+      "id": "REVIEW-SHELDON-INSERT-002",
+      "lens": "failure-modes",
+      "status": "resolved",
+      "severity": "info",
+      "description": "Alvo obsoleto, HWND reciclado, campo de senha, processo elevado, foco negado, input negado, clipboard falho e ativação repetida possuem resultado seguro e observável.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-aioson-audiotext.md",
+          "detail": "AC-AAT-capture-07 garante uma única colagem sem Enter; AC-AAT-capture-08 exige validação de janela/processo/controle e fallback sem redirecionamento."
+        },
+        {
+          "type": "research-cache",
+          "path": "researchs/aioson-audiotext-windows-text-insertion/summary.md",
+          "detail": "Microsoft documenta restrições de SetForegroundWindow, UIPI em SendInput e suporte não universal de escrita via UI Automation."
+        }
+      ],
+      "impact": "Uma falha da automação não cola texto em outro aplicativo e não elimina o resultado revisado.",
+      "recommendation": "Tratar a validação do alvo e o fallback como controle de correção, não como melhoria opcional.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "planner",
+      "residual_risk": "Alguns controles não expõem metadados suficientes; nesses casos a ação deve ficar indisponível ou falhar para o clipboard."
+    },
+    {
+      "id": "REVIEW-SHELDON-INSERT-003",
+      "lens": "verifiability",
+      "status": "resolved",
+      "severity": "info",
+      "description": "O PRD substitui o baseline greenfield obsoleto por evidência do código atual em todas as capacidades required e separa implementação automatizada de smoke nativo.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-aioson-audiotext.md",
+          "detail": "Cada CAP required tem uma linha Current System Fit com paths existentes e delta residual."
+        },
+        {
+          "type": "artifact",
+          "path": "src-tauri/src/desktop.rs",
+          "detail": "O gesto atual foca a janela principal antes de iniciar captura e ainda não preserva o destino externo."
+        },
+        {
+          "type": "artifact",
+          "path": "src/features/capture/CaptureOverlay.tsx",
+          "detail": "O resultado atual oferece Copy, Save e Copy & Save, sem Inserir."
+        }
+      ],
+      "impact": "O plano pode descrever apenas o delta real e QA pode provar sucesso e fallback pelo caminho instalado.",
+      "recommendation": "Atualizar o plano legado antes do Gate C para eliminar paths create já existentes e acrescentar o delta de Inserir.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "planner",
+      "residual_risk": "O plano atual está estruturalmente obsoleto até a revisão do Planner."
+    }
+  ],
+  "completed_at": "2026-08-15T22:56:30.000Z"
+}

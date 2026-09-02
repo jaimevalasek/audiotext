@@ -1,0 +1,29 @@
+# Global build ceiling for this project.
+#
+# Engineering control "Build sem esgotar memoria" (implementation plan): the
+# reference machine has 15.9 GiB of RAM and Rust/Tauri link steps are the
+# heaviest consumers in the whole toolchain. Capping codegen units and parallel
+# jobs here means every invocation is bounded even if someone bypasses
+# scripts/build-windows.ps1 by accident.
+#
+# scripts/build-windows.ps1 narrows this further to 1 job when free RAM is low.
+
+[build]
+jobs = 2
+
+[profile.dev]
+# Keep debug builds cheap: no LTO, thin debug info, fewer codegen units to
+# link. Debug symbols stay usable for panics and backtraces.
+debug = 1
+incremental = true
+
+[profile.release]
+# One codegen unit plus fat LTO would peak far above the memory floor on this
+# hardware. 4 units keeps the linker within budget at a small runtime cost.
+codegen-units = 4
+lto = "thin"
+panic = "abort"
+strip = "debuginfo"
+
+[term]
+progress.when = "never"

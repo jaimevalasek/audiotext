@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/windows-schema.json",
+  "identifier": "default",
+  "description": "Minimal surface for the main window. The frontend sends typed intents and renders projections; it never receives filesystem, shell, clipboard or secret capabilities directly.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-set-focus",
+    "core:window:allow-is-visible"
+  ]
+}

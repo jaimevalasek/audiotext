@@ -1,0 +1,40 @@
+{
+  "version": "1.0",
+  "protocol_id": "hnd-planner-dev-1786835081638",
+  "created_at": "2026-08-15T23:04:41.638Z",
+  "workflow_mode": "feature",
+  "classification": "MEDIUM",
+  "feature_slug": "aioson-audiotext",
+  "from": {
+    "agent_id": "planner",
+    "capability_transferred": "plan_feature_delivery"
+  },
+  "to": {
+    "agent_id": "dev",
+    "capability_required": "implement_feature"
+  },
+  "capabilities_transferred": [
+    "plan_feature_delivery"
+  ],
+  "artifact_uris": [
+    {
+      "path": ".aioson/context/prd-aioson-audiotext.md",
+      "kind": "prd",
+      "agent": "planner",
+      "added_at": "2026-08-15T23:04:41.638Z"
+    },
+    {
+      "path": ".aioson/context/implementation-plan-aioson-audiotext.md",
+      "kind": "plan",
+      "agent": "planner",
+      "added_at": "2026-08-15T23:04:41.638Z"
+    }
+  ],
+  "gate_status": {},
+  "autonomy_mode": "guarded",
+  "validation": {
+    "handoff_contract_ok": true,
+    "technical_gate_ok": true,
+    "validated_at": "2026-08-15T23:04:41.638Z"
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "schema_version": "review-report/v1",
+  "packet_id": "sha256:611350615153dff117797a1d26cd24a68191ee28e09dfc207903394e69ea3468",
+  "feature_slug": "aioson-audiotext",
+  "agent": "briefing",
+  "profile": "framing",
+  "review_mode": "self_review",
+  "artifact": {
+    "path": ".aioson/briefings/aioson-audiotext/briefings.md",
+    "sha256": "78125ad0e94936ff0dfc7e0cce4b0d270812b0ea0a1cd414a0ff75cca6446f8b"
+  },
+  "passes_completed": 2,
+  "review_status": "decision_required",
+  "summary": "O framing separa problema e solução, preserva as duas jornadas prometidas e explicita falhas, gestão e limites. O draft pode seguir ao Briefing Refiner, mantendo decisões de escopo, privacidade e providers visíveis ao owner/Product.",
+  "findings": [
+    {
+      "id": "REVIEW-BRIEFING-001",
+      "lens": "scope",
+      "status": "decision_required",
+      "severity": "warning",
+      "description": "A forma de organização do primeiro release ainda depende da escolha entre biblioteca/coleções e workspace/board.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/briefings.md",
+          "detail": "Proposed solution recomenda biblioteca local; Open questions 1 e 6 preservam a decisão do owner."
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/solution-options.md",
+          "detail": "Options B e C tornam explícita a diferença de valor, CRUD, risco e esforço."
+        }
+      ],
+      "impact": "A escolha por board no V1 adiciona workspace, board, coluna, card, drag-and-drop e novos estados, alterando classificação e tempo de entrega.",
+      "recommendation": "Confirmar Option B: biblioteca, busca, coleções e tags; manter board como visão posterior sobre os mesmos itens.",
+      "alternatives": [
+        "Option A: utilitário efêmero sem diário durável.",
+        "Option C: sistema completo de workspaces/boards desde o V1."
+      ],
+      "confidence": "high",
+      "owner": "product-owner",
+      "residual_risk": "Sem decisão, Product pode superdimensionar o PRD ou entregar uma biblioteca incapaz de organizar conteúdo."
+    },
+    {
+      "id": "REVIEW-BRIEFING-002",
+      "lens": "assumptions",
+      "status": "decision_required",
+      "severity": "warning",
+      "description": "O envio rápido do clipboard a uma LLM externa tem uma escolha de consentimento ainda não resolvida.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/briefings.md",
+          "detail": "Fluxo B exige consentimento no primeiro uso e Open question 5 pergunta se trusted mode é aceitável."
+        }
+      ],
+      "impact": "Envio automático maximiza velocidade, mas pode transmitir segredo, código privado ou dado pessoal copiado por engano.",
+      "recommendation": "Exigir preview e consentimento inicial por provider; permitir trusted mode explícito e reversível, sem monitoramento contínuo.",
+      "alternatives": [
+        "Confirmar toda chamada externa.",
+        "Permitir envio imediato apenas quando o provider for integralmente local."
+      ],
+      "confidence": "high",
+      "owner": "product-owner",
+      "residual_risk": "Mesmo em trusted mode, o usuário pode acionar o atalho sobre conteúdo sensível; a interface deve mostrar o destino."
+    },
+    {
+      "id": "REVIEW-BRIEFING-003",
+      "lens": "future-state",
+      "status": "decision_required",
+      "severity": "warning",
+      "description": "A promessa de explicação falada em pt-BR depende de provider TTS e qualidade ainda não comprovados.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/briefings.md",
+          "detail": "Risks, Identified gaps e Open question 9 registram que o Play limita Kokoro a en-US e que o caminho pt-BR precisa de spike."
+        },
+        {
+          "type": "artifact",
+          "path": "researchs/aioson-audiotext-desktop-feasibility/summary.md",
+          "detail": "O upstream lista vozes brasileiras, mas alerta para fragilidade em idiomas não ingleses; o runtime Play atual não as expõe."
+        }
+      ],
+      "impact": "Escolher Kokoro apenas pelo nome do modelo pode resultar em voz pouco natural, nova dependência de G2P ou esforço de distribuição não previsto.",
+      "recommendation": "Comparar Kokoro pt-BR com uma alternativa em um spike curto e aprovar por qualidade, latência, licença e operação standalone.",
+      "alternatives": [
+        "Usar Kokoro somente para en-US no primeiro recorte.",
+        "Inaugurar o V1 com outro provider pt-BR e manter Kokoro como evolução."
+      ],
+      "confidence": "high",
+      "owner": "product-owner",
+      "residual_risk": "A validação técnica pode alterar o provider, o tamanho dos modelos e a sequência de entrega, sem alterar o job do usuário."
+    }
+  ],
+  "completed_at": "2026-08-09T03:43:30.000Z"
+}

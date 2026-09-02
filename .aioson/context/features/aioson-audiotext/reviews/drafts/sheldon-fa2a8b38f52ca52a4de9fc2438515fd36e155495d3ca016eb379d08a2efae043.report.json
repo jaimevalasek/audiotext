@@ -1,0 +1,197 @@
+{
+  "schema_version": "review-report/v1",
+  "packet_id": "sha256:fa2a8b38f52ca52a4de9fc2438515fd36e155495d3ca016eb379d08a2efae043",
+  "feature_slug": "aioson-audiotext",
+  "agent": "sheldon",
+  "profile": "specification",
+  "review_mode": "independent_review",
+  "artifact": {
+    "path": ".aioson/context/prd-aioson-audiotext.md",
+    "sha256": "4e60d03fa29e932f983944cf2fa8d3e819d555782c7feebb9acbbdec33a8c1f7"
+  },
+  "passes_completed": 2,
+  "review_status": "pass",
+  "summary": "A revisão independente confirmou e fechou a cadeia de autoridade e execução do PRD. As sete fontes mantêm os fingerprints registrados; o refinamento round 1 possui sete seleções estruturadas válidas e uma recomendação legada aceita; PROM-001–013 estão cobertas, nove CAPs têm fit greenfield próprio e 48 ACs observáveis. O protótipo feature-owned continua approved e 41/41 interações estão rastreadas. As correções foram aplicadas no mesmo PRD para título local, instância/job único, áudio Keep utilizável, consentimento ligado ao destino, resposta/consulta inertes e restore determinístico, sem promover board, sync ou providers adicionais.",
+  "findings": [
+    {
+      "id": "REVIEW-SHELDON-001",
+      "lens": "coverage",
+      "status": "resolved",
+      "severity": "info",
+      "description": "A autoridade do briefing e do refinamento foi revalidada sem herdar a conclusão do Product: slug e round coincidem, o source_hash do arquivo aplicado coincide com o relatório, o hash atual do briefing é o applied_hash e F1–F7 possuem uma seleção single válida entre duas a quatro opções; F8 possui status accepted e recomendação não vazia.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/refinement-report.md",
+          "detail": "Declara Status applied, Round 1, authority binding, source hash 78125ad0... e applied hash 0de7545a...."
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/refinement-feedback.applied-round1.json",
+          "detail": "Sete findings estruturados accepted selecionam library-core, windows-first, hybrid-local-first, first-use-trusted-mode, toggle-default, discard-with-keep e accept-intent-first; F8 é a recomendação legada aceita para desktop_app/Rust standalone."
+        },
+        {
+          "type": "command",
+          "command": "Get-FileHash SHA256 sobre briefing e SRC-001–SRC-007",
+          "status": "passed",
+          "detail": "O briefing atual corresponde a 0de7545a... e os sete fingerprints correspondem exatamente ao Source Inventory aprovado."
+        }
+      ],
+      "impact": "Planner recebe decisões vinculantes explícitas e não precisa inferir forma do produto, plataforma, provider envelope, consentimento, gesto, retenção, direção visual ou runtime.",
+      "recommendation": "Preservar as decisões F1–F8 e a tabela Source Coverage; alteração material volta ao owner.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "sheldon",
+      "residual_risk": "Nenhum risco de autoridade identificado na geração revisada."
+    },
+    {
+      "id": "REVIEW-SHELDON-002",
+      "lens": "verifiability",
+      "status": "resolved",
+      "severity": "info",
+      "description": "A cadeia promessa → capacidade → baseline → comportamento → falha → evidência está completa para o escopo required.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-aioson-audiotext.md",
+          "detail": "PROM-001–013 aparecem em Source Coverage; as nove CAPs required têm exatamente uma linha em Current System Fit e ao menos um AC estável."
+        },
+        {
+          "type": "artifact",
+          "path": "manifest.json",
+          "detail": "Declara play_integration false e nenhum package/system; não existem Cargo.toml, package.json, src, src-tauri ou tests no projeto, confirmando fit new sem tratar código do Play como implementação local."
+        },
+        {
+          "type": "command",
+          "command": "aioson prototype:check . --feature=aioson-audiotext --strict --json",
+          "status": "passed",
+          "detail": "Owner, paths, manifest approved, identity none e 41 de 41 interações cobertas."
+        },
+        {
+          "type": "command",
+          "command": "aioson classify . --feature=aioson-audiotext --apply --json",
+          "status": "passed",
+          "detail": "MEDIUM preservado pelo floor de nove capacidades, 48 ACs e quatro runtime boundaries."
+        }
+      ],
+      "impact": "Planner pode decompor fatias verticais sem inventar comportamento de produto nem supor uma base implementada.",
+      "recommendation": "Mapear cada CAP uma vez no plano e manter UI + boundary real + evidência de produção na mesma primeira fatia útil.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "planner",
+      "residual_risk": "A aplicação é greenfield; toda evidência funcional ainda precisa ser produzida no app normal."
+    },
+    {
+      "id": "REVIEW-SHELDON-003",
+      "lens": "ambiguity",
+      "status": "resolved",
+      "severity": "info",
+      "description": "O primeiro passe encontrou ambiguidades que permitiriam implementações incompatíveis: título obrigatório sem input no overlay, múltiplas instâncias/jobs, áudio Keep sem uso, consentimento sobrevivendo à troca de destino e Save repetido criando duplicatas. Todas foram convertidas em comportamento e AC no PRD.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-aioson-audiotext.md",
+          "detail": "MVP scope e AC-AAT-standalone-04, library-01, data-06 e experience-07 definem título local, instância única, playback da fonte e idempotência."
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/context/features/aioson-audiotext/expansion-audit.md",
+          "detail": "Auditoria prior-artifact registra as lacunas operacionais, os patches aplicados e a decisão de prosseguir sem ampliar o objeto do produto."
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/prototype-manifest.md",
+          "detail": "O inventário aprovado exige uso do áudio retido; o PRD registra o player compacto como deviation explícita porque o HTML mostra apenas o toggle Keep."
+        }
+      ],
+      "impact": "Repetições de hotkey/Save não geram gravações, chamadas ou ideias duplicadas, e o conteúdo salvo sempre possui identidade utilizável sem IA silenciosa.",
+      "recommendation": "Tratar os estados de instância/job único como comportamento transversal nas fatias de captura e explicação.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "planner",
+      "residual_risk": "Registro global de hotkey e single-instance ainda exigem smoke real no Windows 11."
+    },
+    {
+      "id": "REVIEW-SHELDON-004",
+      "lens": "failure-modes",
+      "status": "resolved",
+      "severity": "info",
+      "description": "O segundo passe fechou fronteiras de falha e recuperação para conteúdo remoto, consultas locais, TTS temporário e restore, mantendo fonte/texto íntegros quando dependências ou arquivos falham.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-aioson-audiotext.md",
+          "detail": "Trust and data boundaries e AC-AAT-organize-05, explain-02/03/05, speak-05 e data-03/04/05 tratam injection, destino alterado, oversize, lifecycle temporário, pacote hostil, colisão e atomicidade."
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/briefings.md",
+          "detail": "O Source Inventory e Current System Fit registram a inspeção da referência externa de STT, seus limites, keyring e HTTPS/HTTP-loopback sem tratá-la como dependência do AudioText."
+        },
+        {
+          "type": "research-cache",
+          "path": "researchs/aioson-audiotext-desktop-feasibility/summary.md",
+          "detail": "A inspeção da referência externa confirma manifest/checksum do Kokoro atual e também seu limite en-US, justificando provider próprio e spike pt-BR."
+        }
+      ],
+      "impact": "Entradas hostis não viram código/query, consentimento não migra para outro destino, restore não sobrescreve divergência e falha de áudio não elimina o texto durável.",
+      "recommendation": "Planejar verificação negativa junto de cada fatia, incluindo pacote/path hostil, resposta remota ativa/oversize e alteração de provider com trusted mode ligado.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "planner",
+      "residual_risk": "A escolha concreta de storage, renderização e adapters pertence ao plano e deve preservar estes resultados."
+    },
+    {
+      "id": "REVIEW-SHELDON-005",
+      "lens": "ownership",
+      "status": "deferred",
+      "severity": "warning",
+      "description": "Qualidade STT/TTS, perfil de hardware, budgets de latência e o resultado do spike Kokoro pt-BR continuam não comprovados, mas estão corretamente tratados como gates técnicos downstream, não como promessas já satisfeitas.",
+      "evidence": [
+        {
+          "type": "research-cache",
+          "path": "researchs/aioson-audiotext-desktop-feasibility/summary.md",
+          "detail": "Cache fresco confirma viabilidade com alternativas: Whisper multilíngue é plausível; Kokoro upstream lista pt-BR, enquanto o Play implementa somente en-US."
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/context/prd-aioson-audiotext.md",
+          "detail": "Success metrics rotula budgets como hipóteses; Open questions atribui shell/Whisper/perfil/Kokoro/LLM adapter a Engineering/Planner/QA sem decisão de produto bloqueante."
+        }
+      ],
+      "impact": "O fallback TTS externo pode ser necessário e um budget pode precisar de renegociação baseada em evidência, sem alterar os dois jobs ou a biblioteca por padrão.",
+      "recommendation": "Executar spikes e benchmarks cedo; retornar ao owner apenas se o resultado exigir mudar um limite ou comportamento de produto.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "planner",
+      "residual_risk": "Até os testes reais, inteligibilidade pt-BR, precisão Whisper e desempenho no hardware-alvo permanecem riscos de entrega."
+    },
+    {
+      "id": "REVIEW-SHELDON-006",
+      "lens": "verifiability",
+      "status": "deferred",
+      "severity": "warning",
+      "description": "O validador legado de cadeia exige SRC paths dentro de plans/ e estados de source-pack mais estreitos, embora este briefing aprovado seja conversacional e use fontes locais/análogas explicitamente fingerprintadas. A limitação não é uma lacuna do PRD e não autoriza fabricar plans nem alterar o briefing aprovado.",
+      "evidence": [
+        {
+          "type": "command",
+          "command": "aioson artifact:validate . --feature=aioson-audiotext --json",
+          "status": "failed",
+          "detail": "Reconhece 13/13 Source Coverage, nove CAPs, nove fit rows e 48 ACs, mas mantém erros source_path/source state do contrato legado e as ausências esperadas do plano ainda não criado."
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/briefings.md",
+          "detail": "Source Inventory registra sete paths e SHA-256 atuais; a inspeção independente confirmou todos os fingerprints."
+        }
+      ],
+      "impact": "O comando de integridade global permanece vermelho até a compatibilidade do source-pack ser evoluída, embora a evidência material desta geração esteja verificada.",
+      "recommendation": "Planner deve consumir o PRD e os hashes aprovados e não reescrever a fonte; a incompatibilidade pertence à manutenção do tooling AIOSON.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "aioson-tooling",
+      "residual_risk": "Automação que trate artifact:validate como gate absoluto pode produzir falso bloqueio até o tooling aceitar fontes conversacionais/externas registradas."
+    }
+  ],
+  "completed_at": "2026-08-09T06:05:00.000Z"
+}

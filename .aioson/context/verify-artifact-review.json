@@ -1,0 +1,22 @@
+{
+  "generator": "aioson verify:artifact@1.0.0",
+  "kind": "review",
+  "slug": "aioson-audiotext",
+  "root": "C:\\dev\\playapps\\aioson-audiotext",
+  "mode": "advisory",
+  "ok": true,
+  "blocking": false,
+  "issues": [],
+  "warnings": [
+    "review.html is stale: source_hash differs from the current briefings.md — regenerate the review for the next round",
+    "refinement-feedback.json missing or unreadable — expected right after review generation"
+  ],
+  "checks": [
+    {
+      "id": "review:aioson-audiotext",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "exitCode": 0
+}

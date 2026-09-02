@@ -1,0 +1,349 @@
+[
+  {
+    "id": "F1",
+    "section_id": "proposed-solution",
+    "category": "pending-decision",
+    "severity": "high",
+    "blocking": true,
+    "text": "O briefing repete a decisão de organização nas perguntas 1 e 6, mas ainda não transforma a recomendação em recorte aceito. Biblioteca, utilitário efêmero e workspace/board geram objetos, navegação, persistência e esforço materialmente diferentes; Product não deve inferir qual deles o owner aprovou.",
+    "question": "Qual forma de produto deve ser o núcleo do primeiro release?",
+    "selection_mode": "single",
+    "options": [
+      {
+        "id": "library-core",
+        "label": "Biblioteca local",
+        "description": "Dois fluxos rápidos alimentam uma biblioteca única com busca, coleções, tags e ciclo de vida; board fica para uma visão posterior.",
+        "impact": "Equilibra uso imediato e memória durável sem introduzir Kanban, workspaces e drag-and-drop antes de validar o hábito.",
+        "recommended": true,
+        "evidence_refs": [
+          ".aioson/briefings/aioson-audiotext/solution-options.md#option-b--central-dual-mode-com-biblioteca-local",
+          ".aioson/briefings/aioson-audiotext/expansion-scout.md#likely-mvp-shape",
+          ".aioson/briefings/aioson-audiotext/prototype.html"
+        ]
+      },
+      {
+        "id": "ephemeral-utility",
+        "label": "Utilitário efêmero",
+        "description": "Entrega voz→texto e clipboard→explicação com somente recentes recuperáveis e organização mínima.",
+        "impact": "Reduz persistência e gestão, mas não satisfaz bem o pedido de diário ou central de ideias pesquisável.",
+        "recommended": false,
+        "evidence_refs": [
+          ".aioson/briefings/aioson-audiotext/solution-options.md#option-a--utilitário-efêmero-de-voz-e-clipboard"
+        ]
+      },
+      {
+        "id": "workspace-board-core",
+        "label": "Workspace e board",
+        "description": "Workspaces, boards, colunas e cards passam a ser o modelo primário de organização já no V1.",
+        "impact": "Amplia gestão, CRUD e workflow antes de existir evidência de que Kanban melhora a captura e recuperação das ideias.",
+        "recommended": false,
+        "evidence_refs": [
+          ".aioson/briefings/aioson-audiotext/solution-options.md#option-c--workspaceboard-como-sistema-operacional-de-ideias"
+        ]
+      }
+    ],
+    "selected_option_ids": [],
+    "rationale": "",
+    "evidence_refs": [
+      ".aioson/briefings/aioson-audiotext/briefings.md#organização-recomendada",
+      ".aioson/briefings/aioson-audiotext/briefings.md#open-questions"
+    ]
+  },
+  {
+    "id": "F2",
+    "section_id": "context",
+    "category": "pending-decision",
+    "severity": "medium",
+    "blocking": true,
+    "text": "Windows 11 first está explicitamente marcado como inferência herdada do AIOSON Capture. Plataforma inicial altera hotkeys, permissões, tray, keyring, installer, testes e a promessa de distribuição; portanto precisa de uma escolha real antes do PRD.",
+    "question": "Qual plataforma deve receber a primeira entrega validada?",
+    "selection_mode": "single",
+    "options": [
+      {
+        "id": "windows-first",
+        "label": "Windows 11 primeiro",
+        "description": "Entrega e validação iniciais no Windows 11, preservando fronteiras técnicas que não bloqueiem ports futuros.",
+        "impact": "Reduz a matriz de permissões, atalhos e empacotamento no primeiro ciclo; macOS/Linux permanecem fora do V1.",
+        "recommended": true,
+        "evidence_refs": [
+          ".aioson/briefings/aioson-audiotext/briefings.md#context",
+          "../aioson-capture/.aioson/briefings/aioson-capture/briefings.md"
+        ]
+      },
+      {
+        "id": "multiplatform-v1",
+        "label": "Multiplataforma no V1",
+        "description": "Windows, macOS e Linux entram na primeira definição e precisam de equivalência funcional.",
+        "impact": "Aumenta imediatamente a matriz de hotkeys, áudio, permissões, tray, installer e QA; pode atrasar os dois jobs centrais.",
+        "recommended": false,
+        "evidence_refs": [
+          ".aioson/briefings/aioson-audiotext/briefings.md#risks"
+        ]
+      }
+    ],
+    "selected_option_ids": [],
+    "rationale": "",
+    "evidence_refs": [
+      ".aioson/briefings/aioson-audiotext/briefings.md#identified-gaps"
+    ]
+  },
+  {
+    "id": "F3",
+    "section_id": "proposed-solution",
+    "category": "pending-decision",
+    "severity": "high",
+    "blocking": true,
+    "text": "O V1 ainda não possui um envelope coerente para STT, LLM e TTS. A implementação do Play comprova Whisper local e STT remoto, mas seu Kokoro atual aceita somente en-US; o upstream lista vozes pt-BR sem comprovar a qualidade no runtime pretendido. Cada estratégia muda privacidade, installer, hardware, custo e recuperação.",
+    "question": "Qual estratégia de providers deve orientar o primeiro release?",
+    "selection_mode": "single",
+    "options": [
+      {
+        "id": "hybrid-local-first",
+        "label": "Híbrido local-first",
+        "description": "Whisper local como STT principal, endpoint LLM compatível configurado pelo usuário e spike Kokoro pt-BR; TTS externo só entra como fallback se o spike falhar.",
+        "impact": "Preserva áudio local e independência, limita o risco técnico do TTS e ainda exige consentimento/chaveiro para a LLM externa.",
+        "recommended": true,
+        "evidence_refs": [
+          "researchs/aioson-audiotext-desktop-feasibility/summary.md",
+          "../../aioson-play/src-tauri/src/voice_input.rs",
+          "../../aioson-play/src-tauri/src/local_tts/model.rs"
+        ]
+      },
+      {
+        "id": "remote-first",
+        "label": "APIs remotas primeiro",
+        "description": "STT, LLM e TTS usam endpoints externos no primeiro caminho real, com contratos compatíveis e credenciais do usuário.",
+        "impact": "Simplifica modelos e empacotamento, mas torna rede, custo, consentimento e envio de áudio/texto requisitos permanentes do V1.",
+        "recommended": false,
+        "evidence_refs": [
+          "../../aioson-play/src-tauri/src/voice_stt_api.rs",
+          ".aioson/briefings/aioson-audiotext/briefings.md#risks"
+        ]
+      },
+      {
+        "id": "fully-local",
+        "label": "Tudo local",
+        "description": "STT, LLM e TTS rodam offline no desktop e nenhum conteúdo sai da máquina.",
+        "impact": "Maximiza privacidade, porém amplia downloads, RAM, compatibilidade de hardware, cold start e esforço de distribuição antes de validar valor.",
+        "recommended": false,
+        "evidence_refs": [
+          "researchs/aioson-audiotext-desktop-feasibility/summary.md",
+          ".aioson/briefings/aioson-audiotext/expansion-scout.md#possibility-map"
+        ]
+      }
+    ],
+    "selected_option_ids": [],
+    "rationale": "",
+    "evidence_refs": [
+      ".aioson/briefings/aioson-audiotext/briefings.md#providers-e-independência"
+    ]
+  },
+  {
+    "id": "F4",
+    "section_id": "proposed-solution",
+    "category": "pending-decision",
+    "severity": "high",
+    "blocking": true,
+    "text": "O clipboard pode conter tokens, código privado e dados de clientes. O briefing proíbe monitoramento contínuo, mas deixa em aberto se cada envio externo confirma o destino ou se consentimento inicial habilita um modo confiável. Essa decisão não pode ficar implícita em uma interface de atalho rápido.",
+    "question": "Como o atalho deve autorizar envios do clipboard a um provider externo?",
+    "selection_mode": "single",
+    "options": [
+      {
+        "id": "first-use-trusted-mode",
+        "label": "Preview + modo confiável",
+        "description": "Primeiro uso de cada provider mostra texto e destino; depois o usuário pode habilitar envio imediato, reversível nos Settings.",
+        "impact": "Equilibra fricção e transparência, mas exige indicação persistente quando o modo confiável estiver ativo.",
+        "recommended": true,
+        "evidence_refs": [
+          ".aioson/briefings/aioson-audiotext/prototype.html",
+          ".aioson/briefings/aioson-audiotext/briefings.md#fluxo-b--copiar-explicar-e-ouvir"
+        ]
+      },
+      {
+        "id": "confirm-every-send",
+        "label": "Confirmar sempre",
+        "description": "Todo envio externo mostra preview, destino e ação de confirmação, sem atalho direto após o primeiro uso.",
+        "impact": "Maximiza controle e reduz envio acidental, com uma etapa extra em cada explicação.",
+        "recommended": false,
+        "evidence_refs": [
+          ".aioson/briefings/aioson-audiotext/briefings.md#risks"
+        ]
+      },
+      {
+        "id": "local-only-clipboard",
+        "label": "Clipboard somente local",
+        "description": "O fluxo de clipboard só fica disponível quando uma LLM local estiver configurada.",
+        "impact": "Evita saída de conteúdo, mas adiciona modelo local pesado e pode impedir o recurso em máquinas sem hardware suficiente.",
+        "recommended": false,
+        "evidence_refs": [
+          ".aioson/briefings/aioson-audiotext/expansion-scout.md#discussion-questions"
+        ]
+      }
+    ],
+    "selected_option_ids": [],
+    "rationale": "",
+    "evidence_refs": [
+      ".aioson/briefings/aioson-audiotext/briefings.md#themes"
+    ]
+  },
+  {
+    "id": "F5",
+    "section_id": "open-questions",
+    "category": "pending-decision",
+    "severity": "medium",
+    "blocking": false,
+    "text": "O gesto de gravação ainda enumera toggle, push-to-talk ou ambos. O protótipo usa toggle com Stop/Cancel porque ideias livres variam em duração e porque o estado precisa permanecer inequívoco; Product pode adotar esse default sem prometer PTT no V1.",
+    "question": "Qual gesto deve ser o padrão de captura no V1?",
+    "selection_mode": "single",
+    "options": [
+      {
+        "id": "toggle-default",
+        "label": "Toggle com Stop",
+        "description": "Uma ação inicia, e Stop ou Cancel encerra explicitamente a gravação.",
+        "impact": "Funciona melhor para ideias de duração variável e mantém estado visível; exige uma segunda ação para encerrar.",
+        "recommended": true,
+        "evidence_refs": [
+          ".aioson/briefings/aioson-audiotext/prototype.html",
+          ".aioson/briefings/aioson-audiotext/prototype-manifest.md#core-interactions"
+        ]
+      },
+      {
+        "id": "push-to-talk",
+        "label": "Push-to-talk",
+        "description": "A gravação acontece apenas enquanto a combinação permanece pressionada.",
+        "impact": "É rápida para frases curtas, mas cansa em ideias longas e pode cortar áudio ao soltar a tecla por engano.",
+        "recommended": false,
+        "evidence_refs": [
+          ".aioson/briefings/aioson-audiotext/briefings.md#risks"
+        ]
+      },
+      {
+        "id": "both-v1",
+        "label": "Ambos no V1",
+        "description": "Settings oferece toggle e push-to-talk desde o primeiro release.",
+        "impact": "Cobre preferências distintas, porém amplia estados, documentação, conflitos e testes de hotkey.",
+        "recommended": false,
+        "evidence_refs": [
+          ".aioson/briefings/aioson-audiotext/briefings.md#identified-gaps"
+        ]
+      }
+    ],
+    "selected_option_ids": [],
+    "rationale": "",
+    "evidence_refs": [
+      ".aioson/briefings/aioson-audiotext/briefings.md#open-questions"
+    ]
+  },
+  {
+    "id": "F6",
+    "section_id": "proposed-solution",
+    "category": "pending-decision",
+    "severity": "high",
+    "blocking": true,
+    "text": "Reter todo áudio aumenta risco e disco; descartar imediatamente reduz reprocessamento. A política afeta crash recovery, backup, exclusão e expectativa de diário. O protótipo materializa descarte padrão com Keep por item, mas isso ainda não é autoridade do owner.",
+    "question": "Qual política padrão deve governar o áudio original?",
+    "selection_mode": "single",
+    "options": [
+      {
+        "id": "discard-with-keep",
+        "label": "Descartar + Keep",
+        "description": "Após transcrição bem-sucedida, o áudio é removido por padrão; o usuário pode marcar Keep explicitamente por item.",
+        "impact": "Minimiza retenção sensível e crescimento de disco, preservando reprocessamento somente onde houver intenção.",
+        "recommended": true,
+        "evidence_refs": [
+          ".aioson/briefings/aioson-audiotext/prototype.html",
+          ".aioson/briefings/aioson-audiotext/briefings.md#política-recomendada-de-dados"
+        ]
+      },
+      {
+        "id": "temporary-retention",
+        "label": "Reter por prazo",
+        "description": "Áudios permanecem por sete dias antes da limpeza automática; Keep remove a expiração.",
+        "impact": "Facilita retry e reprocessamento, mas exige limpeza confiável, indicador de disco e inclusão explícita em backup/exclusão.",
+        "recommended": false,
+        "evidence_refs": [
+          ".aioson/briefings/aioson-audiotext/expansion-scout.md#missing-management-surfaces"
+        ]
+      },
+      {
+        "id": "always-save-audio",
+        "label": "Salvar com a ideia",
+        "description": "Toda captura preserva o áudio original até a exclusão manual do item.",
+        "impact": "Maximiza reprocessamento e contexto vocal, com maior risco de privacidade, backup pesado e crescimento contínuo.",
+        "recommended": false,
+        "evidence_refs": [
+          ".aioson/briefings/aioson-audiotext/briefings.md#risks"
+        ]
+      }
+    ],
+    "selected_option_ids": [],
+    "rationale": "",
+    "evidence_refs": [
+      ".aioson/briefings/aioson-audiotext/briefings.md#open-questions"
+    ]
+  },
+  {
+    "id": "F7",
+    "section_id": "identified-gaps",
+    "category": "pending-decision",
+    "severity": "medium",
+    "blocking": true,
+    "text": "A aprovação congelará o protótipo como contrato visual/interacional. O projeto não possui design_skill ou identity selecionados; por isso o artefato foi construído honestamente como intent-first, com direção de caderno técnico claro, trilho do pensamento e estados completos.",
+    "question": "Qual direção visual deve ser congelada junto com o briefing?",
+    "selection_mode": "single",
+    "options": [
+      {
+        "id": "accept-intent-first",
+        "label": "Aceitar direção atual",
+        "description": "Congela o caderno técnico claro, azul para compreensão e coral para voz, mantendo identity e design_skill como none.",
+        "impact": "Permite seguir ao Product agora; tokens finais ainda serão consolidados na implementação sem mudar layout, estados ou comportamento aprovado.",
+        "recommended": true,
+        "evidence_refs": [
+          ".aioson/briefings/aioson-audiotext/prototype.html",
+          ".aioson/briefings/aioson-audiotext/prototype-manifest.md#visual-direction"
+        ]
+      },
+      {
+        "id": "provide-references",
+        "label": "Usar referências visuais",
+        "description": "O owner fornece imagens em references/identity para extrair uma identidade antes de aprovar.",
+        "impact": "Adiciona uma rodada visual, mas vincula paleta, tipografia, material e componentes a referências explícitas.",
+        "recommended": false,
+        "evidence_refs": [
+          ".aioson/docs/briefing/prototype-and-delegation.md"
+        ]
+      },
+      {
+        "id": "select-design-skill",
+        "label": "Escolher design skill",
+        "description": "O owner escolhe primeiro um preset instalado e solicita uma nova passagem do protótipo.",
+        "impact": "Evita uma identidade sem engine declarada, com custo de regenerar e rever o contrato antes da aprovação.",
+        "recommended": false,
+        "evidence_refs": [
+          ".aioson/context/project.context.md",
+          ".aioson/briefings/aioson-audiotext/prototype-manifest.md"
+        ]
+      }
+    ],
+    "selected_option_ids": [],
+    "rationale": "",
+    "evidence_refs": [
+      ".aioson/briefings/aioson-audiotext/prototype-manifest.md#quality-evidence"
+    ]
+  },
+  {
+    "id": "F8",
+    "section_id": "identified-gaps",
+    "category": "gap",
+    "severity": "high",
+    "blocking": false,
+    "text": "O contexto operacional ainda declara project_type web_app e framework Node, enquanto o pedido confirmado, o manifest standalone e o briefing definem aplicativo desktop com núcleo Rust. Essa divergência pode induzir Product, Planner e Dev a carregar contratos e comandos errados, embora não seja a causa do erro atual de aprovação.",
+    "recommendation": "Antes do planejamento técnico, sincronizar project.context.md para desktop_app/Rust pelo fluxo responsável e preservar play_integration: false. Não aplicar contrato de app AIOSON Play.",
+    "status": "pending",
+    "evidence_refs": [
+      ".aioson/context/project.context.md",
+      "manifest.json",
+      ".aioson/briefings/aioson-audiotext/briefings.md#núcleo-rust-e-casca-desktop"
+    ]
+  }
+]

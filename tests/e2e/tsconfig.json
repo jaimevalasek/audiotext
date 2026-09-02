@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    // WebdriverIO's globals ($, $$, browser, expect) replace Vitest's here.
+    "types": ["node", "@wdio/globals/types", "@wdio/mocha-framework", "expect-webdriverio"],
+    "noEmit": true
+  },
+  "include": ["**/*.ts", "../../wdio.conf.ts"]
+}

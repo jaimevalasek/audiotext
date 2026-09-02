@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "language": "pt-BR",
+  "purpose": "Corpus fixo do gate de inteligibilidade pt-BR (PROM-011, AC-AAT-speak-03). Cada item existe por um motivo declarado; não trocar um item sem trocar o motivo.",
+  "budgets": {
+    "firstAudioP95Ms": 3000,
+    "maxResidentMib": 1200,
+    "maxCpuCores": 4
+  },
+  "voices": [
+    {
+      "id": "pf_dora",
+      "label": "Dora (pt-BR, feminina)",
+      "langCode": "p"
+    },
+    {
+      "id": "pm_alex",
+      "label": "Alex (pt-BR, masculina)",
+      "langCode": "p"
+    },
+    {
+      "id": "pm_santa",
+      "label": "Santa (pt-BR, masculina)",
+      "langCode": "p"
+    }
+  ],
+  "items": [
+    {
+      "id": "prosa-01",
+      "why": "Prosa comum: a maior parte de uma explicação é isto.",
+      "text": "A cláusula de rescisão prevê um aviso prévio de trinta dias corridos, contados a partir da notificação por escrito."
+    },
+    {
+      "id": "prosa-02",
+      "why": "Frase longa com subordinadas, onde a prosódia costuma se perder.",
+      "text": "Se o pagamento não for identificado até o vencimento, o sistema mantém a cobrança em aberto, notifica o responsável e só então aplica o encargo previsto em contrato."
+    },
+    {
+      "id": "numeros-01",
+      "why": "Números, percentuais e moeda: a leitura por extenso é onde motores em inglês falham em pt-BR.",
+      "text": "O faturamento cresceu 12,5% no trimestre e fechou em R$ 1.480.300,75, contra R$ 1.316.000,00 no período anterior."
+    },
+    {
+      "id": "numeros-02",
+      "why": "Datas, horas e ordinais.",
+      "text": "A reunião foi remarcada para 3 de fevereiro de 2027, às 14h30, e é a 2ª vez que isso acontece neste semestre."
+    },
+    {
+      "id": "negacao-01",
+      "why": "Negação: uma entonação errada aqui inverte o sentido para quem está ouvindo.",
+      "text": "Não é que o processo esteja parado; ele não pode avançar sem a assinatura do responsável técnico."
+    },
+    {
+      "id": "negacao-02",
+      "why": "Dupla negação e ênfase.",
+      "text": "Nenhum item foi descartado, e nada do que você gravou sai desta máquina sem que você peça."
+    },
+    {
+      "id": "tecnico-01",
+      "why": "Termos técnicos e siglas em inglês no meio do português, o caso mais comum em texto de trabalho.",
+      "text": "O endpoint HTTPS responde em JSON e o token fica no Windows Credential Manager, nunca no arquivo de configurações."
+    },
+    {
+      "id": "tecnico-02",
+      "why": "Acrônimos soletrados e nomes próprios.",
+      "text": "O relatório do INSS e o extrato do FGTS foram anexados ao chamado aberto na quinta-feira."
+    },
+    {
+      "id": "acentos-01",
+      "why": "Acentuação, cedilha e til: o G2P precisa acertar todos.",
+      "text": "A explicação não substitui a informação original: a transcrição bruta permanece intacta, à disposição para conferência."
+    },
+    {
+      "id": "pontuacao-01",
+      "why": "Pontuação forte, que decide onde a voz respira.",
+      "text": "Primeiro: leia a fonte. Depois, compare com o resumo. Só então decida — e, se algo não bater, volte ao áudio original."
+    },
+    {
+      "id": "longo-01",
+      "why": "Texto acima do limite de um segmento, para ouvir a emenda entre trechos.",
+      "text": "Este item existe para ser mais longo que um único segmento de síntese, de modo que a emenda entre um trecho e o seguinte possa ser ouvida com atenção. O que se avalia aqui não é a qualidade de cada trecho isolado, e sim se a passagem de um para o outro soa como uma pausa natural de quem está falando ou como um corte de gravação. Se houver silêncio demais, repetição de palavra, corte no meio de uma sílaba ou mudança perceptível de timbre entre os trechos, o gate falha, ainda que cada trecho isolado esteja perfeito. Vale ouvir com atenção redobrada o início do segundo trecho, porque um motor que recomeça a prosódia do zero soa como se outra pessoa tivesse assumido a leitura no meio do assunto, e esse degrau costuma incomodar o ouvinte antes de qualquer outro defeito aparecer."
+    }
+  ]
+}

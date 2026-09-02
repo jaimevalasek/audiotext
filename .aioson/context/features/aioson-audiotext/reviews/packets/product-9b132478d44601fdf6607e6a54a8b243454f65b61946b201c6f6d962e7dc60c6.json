@@ -1,0 +1,44 @@
+{
+  "packet_id": "sha256:9b132478d44601fdf6607e6a54a8b243454f65b61946b201c6f6d962e7dc60c6",
+  "schema_version": "review-packet/v1",
+  "feature_slug": "aioson-audiotext",
+  "agent": "product",
+  "profile": "framing",
+  "review_mode": "self_review",
+  "artifact": {
+    "path": ".aioson/context/prd-aioson-audiotext.md",
+    "sha256": "e595d73d7285e6657df554e08d0a4dc171d8b5fa4dfad0d6eb758e655d05389d",
+    "bytes": 30713
+  },
+  "authorities": [
+    {
+      "kind": "project-context",
+      "path": ".aioson/context/project.context.md",
+      "sha256": "3bd237fb95589bbb993489f6ebb9c4cf478cfbc38b805592866666c4a2f204c6",
+      "bytes": 1003
+    },
+    {
+      "kind": "briefing",
+      "path": ".aioson/briefings/aioson-audiotext/briefings.md",
+      "sha256": "0de7545aeec79e9059fde7981f0efc807dd02c587fa15107ab0b9613bbd651f2",
+      "bytes": 28927
+    },
+    {
+      "kind": "scope-expansion",
+      "path": ".aioson/context/features/aioson-audiotext/scope-expansion.md",
+      "sha256": "cfc7fc7eba9e62297c613e40c7ec7d34cda5048c9f660756f4d3029f1088d48d",
+      "bytes": 6610
+    }
+  ],
+  "reference_path": ".aioson/skills/process/review-intelligence/references/framing.md",
+  "challenge_lenses": [
+    "problem",
+    "user-value",
+    "scope",
+    "assumptions",
+    "future-state",
+    "ownership"
+  ],
+  "max_passes": 2,
+  "prepared_at": "2026-08-09T05:36:35.830Z"
+}

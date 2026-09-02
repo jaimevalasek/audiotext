@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "description": "Project-specific overrides for aioson git:guard. allowPaths affects path rules only; contentAllowPaths is a legacy whole-file bypass; prefer scoped contentAllowRules with an audit reason.",
+  "allowPaths": [],
+  "contentAllowPaths": [],
+  "contentAllowRules": [
+    {
+      "path": ".aioson/context/dev-state.md",
+      "rules": [
+        "generic_secret_assignment"
+      ],
+      "reason": "confirmed false positive via commit:prepare"
+    },
+    {
+      "path": ".aioson/context/qa-report-aioson-audiotext.md",
+      "rules": [
+        "generic_secret_assignment"
+      ],
+      "reason": "confirmed false positive via commit:prepare"
+    }
+  ],
+  "blockPaths": [
+    "node_modules/**",
+    "aioson-logs/**",
+    "src-tauri/.aioson/runtime/.sessions/dev.json",
+    "src-tauri/.aioson/runtime/live/hooks-dev-1786400350927/events.ndjson",
+    "src-tauri/.aioson/runtime/live/hooks-dev-1786400350927/state.json",
+    "src/features/settings/.aioson/runtime/.sessions/dev.json",
+    "src/features/settings/.aioson/runtime/live/hooks-dev-1786653219165/events.ndjson",
+    "src/features/settings/.aioson/runtime/live/hooks-dev-1786653219165/state.json"
+  ],
+  "allowExtensions": [],
+  "blockExtensions": []
+}

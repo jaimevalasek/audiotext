@@ -1,0 +1,495 @@
+{
+  "schema_version": "1.2",
+  "briefing_slug": "aioson-audiotext",
+  "source_briefing_path": ".aioson/briefings/aioson-audiotext/briefings.md",
+  "source_hash": "78125ad0e94936ff0dfc7e0cce4b0d270812b0ea0a1cd414a0ff75cca6446f8b",
+  "review_generated_at": "2026-08-09T04:15:39.327Z",
+  "last_modified_at": "2026-08-09T04:44:21.687Z",
+  "export_method": "file-system-access",
+  "round": 1,
+  "sections": [
+    {
+      "id": "context",
+      "title": "Context",
+      "source_path": ".aioson/briefings/aioson-audiotext/briefings.md",
+      "original_text": "Ideias surgem enquanto o usuário programa, lê documentação, trabalha em um terminal ou alterna entre tarefas. Registrar essas ideias digitando interrompe o raciocínio; gravá-las em um aplicativo genérico cria áudios difíceis de pesquisar, copiar ou reutilizar. Em paralelo, textos copiados de código, documentação ou qualquer outro contexto podem exigir uma releitura mais clara e natural antes de serem compreendidos.\n\nO AIOSON AudioText nasce como um aplicativo desktop standalone, com núcleo em Rust, inspirado no princípio de baixa fricção do AIOSON Capture. Ele não é um app embarcado no AIOSON Play: `manifest.json` declara `play_integration: false`, e nenhuma função central deve exigir Play, conta ou runtime externo específico.\n\nHá dois jobs relacionados, mas distintos:\n\n1. **Capturar uma ideia:** quando uma ideia surge, quero falá-la e obter rapidamente um texto editável que eu possa copiar ou guardar, para não interromper meu fluxo nem perder o pensamento.\n2. **Compreender um texto:** quando copio um texto difícil, quero acionar um atalho, receber uma explicação mais humana em texto e ouvi-la, para assimilar o conteúdo sem montar prompts e trocar manualmente entre ferramentas.\n\nO elo entre os dois jobs é uma biblioteca local de textos. A captura por voz cria textos próprios; o fluxo de compreensão pode produzir explicações derivadas que também podem ser copiadas ou salvas. Workspaces e boards são possibilidades de organização, não decisões já aprovadas para o primeiro release.\n\nA fronteira inicial inferida é um único usuário local — o próprio dono da máquina — sem conta, colaboração ou permissões entre pessoas. Windows 11 first é uma recomendação herdada do contexto do AIOSON Capture e do ambiente atual, mas ainda requer confirmação explícita do owner.",
+      "original_hash": "03c209a61358fc2da53e1c3ca681b9be7532e408ad2e2ebba9aa328813f54f2e",
+      "current_text": "Ideias surgem enquanto o usuário programa, lê documentação, trabalha em um terminal ou alterna entre tarefas. Registrar essas ideias digitando interrompe o raciocínio; gravá-las em um aplicativo genérico cria áudios difíceis de pesquisar, copiar ou reutilizar. Em paralelo, textos copiados de código, documentação ou qualquer outro contexto podem exigir uma releitura mais clara e natural antes de serem compreendidos.\n\nO AIOSON AudioText nasce como um aplicativo desktop standalone, com núcleo em Rust, inspirado no princípio de baixa fricção do AIOSON Capture. Ele não é um app embarcado no AIOSON Play: `manifest.json` declara `play_integration: false`, e nenhuma função central deve exigir Play, conta ou runtime externo específico.\n\nHá dois jobs relacionados, mas distintos:\n\n1. **Capturar uma ideia:** quando uma ideia surge, quero falá-la e obter rapidamente um texto editável que eu possa copiar ou guardar, para não interromper meu fluxo nem perder o pensamento.\n2. **Compreender um texto:** quando copio um texto difícil, quero acionar um atalho, receber uma explicação mais humana em texto e ouvi-la, para assimilar o conteúdo sem montar prompts e trocar manualmente entre ferramentas.\n\nO elo entre os dois jobs é uma biblioteca local de textos. A captura por voz cria textos próprios; o fluxo de compreensão pode produzir explicações derivadas que também podem ser copiadas ou salvas. O owner confirmou a biblioteca local com coleções e tags como núcleo do primeiro release; workspaces e boards ficam adiados como possíveis visões futuras dos mesmos itens.\n\nA fronteira inicial permanece um único usuário local — o próprio dono da máquina — sem conta, colaboração ou permissões entre pessoas. O owner confirmou Windows 11 como plataforma da primeira entrega validada; macOS e Linux permanecem fora do V1, sem impedir fronteiras técnicas portáveis no futuro.",
+      "status": "change_requested",
+      "comments_count": 0
+    },
+    {
+      "id": "problem",
+      "title": "Problem",
+      "source_path": ".aioson/briefings/aioson-audiotext/briefings.md",
+      "original_text": "O problema não é somente converter áudio em texto. É reduzir a distância entre ter uma ideia, transformá-la em material reutilizável e reencontrá-la depois — sem transformar cada pensamento em uma tarefa de organização.\n\nHoje, esse fluxo costuma exigir gravador, serviço de transcrição, editor, clipboard, arquivo de notas e eventualmente uma LLM. O usuário decide nomes, pastas e categorias no momento de menor disponibilidade mental. Como consequência:\n\n- ideias permanecem em áudios pouco pesquisáveis ou se perdem;\n- transcrições precisam ser corrigidas antes de serem úteis em um terminal;\n- copiar versus salvar exige fluxos diferentes;\n- uma biblioteca sem busca, ciclo de vida e recuperação vira apenas outro depósito;\n- classificação automática pode esconder ou rotular incorretamente uma ideia;\n- texto sensível do clipboard pode ser enviado a um serviço externo sem percepção clara;\n- uma resposta de LLM pode soar natural, mas ainda estar errada ou distorcer o original.\n\nO resultado desejado é:\n\n1. Um atalho abre uma superfície de gravação perceptivelmente imediata, com estados claros de Recording, Stop, Cancel e falha.\n2. Ao terminar, o usuário recebe texto editável e consegue Copy, Save ou Copy & Save sem abrir a janela principal.\n3. Textos salvos podem ser encontrados por busca, origem, data, coleção e tags, além de arquivados, restaurados e excluídos.\n4. Outro atalho lê uma única vez o texto atual do clipboard, mostra o que será processado, gera uma explicação em linguagem natural, exibe a resposta e oferece playback, Copy e Save.\n5. Conteúdo original e conteúdo transformado permanecem distinguíveis; a LLM nunca substitui silenciosamente a fonte.\n6. A aplicação continua útil mesmo sem AIOSON Play. Providers remotos ou modelos locais degradam de forma explícita quando indisponíveis.\n\nAinda não há baseline de tempo entre Stop e texto, taxa de correção da transcrição, tempo de recuperação de uma ideia, qualidade do TTS pt-BR ou consumo residente. Esses resultados precisam ser medidos; não devem ser apresentados como desempenho já comprovado.\n\nO framing deve ser reduzido ou rejeitado se testes mostrarem que: (a) falar, revisar e copiar não é materialmente mais rápido ou confortável que digitar/usar um gravador comum; (b) ideias salvas não são reencontradas ou reutilizadas; (c) a explicação por clipboard não melhora compreensão o suficiente para justificar envio, espera e custo; ou (d) STT/TTS pt-BR exigem correção/espera incompatível com um utilitário de fluxo rápido.",
+      "original_hash": "5de481c7566f8ee7f46c16a0214a3b39acf9006bdddaef93b4e398da8ca781c0",
+      "current_text": "O problema não é somente converter áudio em texto. É reduzir a distância entre ter uma ideia, transformá-la em material reutilizável e reencontrá-la depois — sem transformar cada pensamento em uma tarefa de organização.\n\nHoje, esse fluxo costuma exigir gravador, serviço de transcrição, editor, clipboard, arquivo de notas e eventualmente uma LLM. O usuário decide nomes, pastas e categorias no momento de menor disponibilidade mental. Como consequência:\n\n- ideias permanecem em áudios pouco pesquisáveis ou se perdem;\n- transcrições precisam ser corrigidas antes de serem úteis em um terminal;\n- copiar versus salvar exige fluxos diferentes;\n- uma biblioteca sem busca, ciclo de vida e recuperação vira apenas outro depósito;\n- classificação automática pode esconder ou rotular incorretamente uma ideia;\n- texto sensível do clipboard pode ser enviado a um serviço externo sem percepção clara;\n- uma resposta de LLM pode soar natural, mas ainda estar errada ou distorcer o original.\n\nO resultado desejado é:\n\n1. Um atalho abre uma superfície de gravação perceptivelmente imediata, com estados claros de Recording, Stop, Cancel e falha.\n2. Ao terminar, o usuário recebe texto editável e consegue Copy, Save ou Copy & Save sem abrir a janela principal.\n3. Textos salvos podem ser encontrados por busca, origem, data, coleção e tags, além de arquivados, restaurados e excluídos.\n4. Outro atalho lê uma única vez o texto atual do clipboard, mostra o que será processado, gera uma explicação em linguagem natural, exibe a resposta e oferece playback, Copy e Save.\n5. Conteúdo original e conteúdo transformado permanecem distinguíveis; a LLM nunca substitui silenciosamente a fonte.\n6. A aplicação continua útil mesmo sem AIOSON Play. Providers remotos ou modelos locais degradam de forma explícita quando indisponíveis.\n\nAinda não há baseline de tempo entre Stop e texto, taxa de correção da transcrição, tempo de recuperação de uma ideia, qualidade do TTS pt-BR ou consumo residente. Esses resultados precisam ser medidos; não devem ser apresentados como desempenho já comprovado.\n\nO framing deve ser reduzido ou rejeitado se testes mostrarem que: (a) falar, revisar e copiar não é materialmente mais rápido ou confortável que digitar/usar um gravador comum; (b) ideias salvas não são reencontradas ou reutilizadas; (c) a explicação por clipboard não melhora compreensão o suficiente para justificar envio, espera e custo; ou (d) STT/TTS pt-BR exigem correção/espera incompatível com um utilitário de fluxo rápido.",
+      "status": "unchanged",
+      "comments_count": 0
+    },
+    {
+      "id": "proposed-solution",
+      "title": "Proposed solution",
+      "source_path": ".aioson/briefings/aioson-audiotext/briefings.md",
+      "original_text": "### Forma recomendada para o primeiro release\n\nAdotar a **Option B — Central dual-mode com biblioteca local**, detalhada em `solution-options.md`: um utilitário residente em tray com duas entradas rápidas e uma única fonte local de verdade para os textos.\n\nSuperfícies recomendadas:\n\n1. **Launcher/tray:** status dos providers, abrir biblioteca, capturar ideia, explicar clipboard e sair.\n2. **Overlay de captura:** indicador de microfone, duração, nível simples, Stop e Cancel.\n3. **Resultado de transcrição:** transcrição bruta preservada, texto final editável e ações Copy, Save, Copy & Save, Retry e Discard.\n4. **Overlay de compreensão:** preview do clipboard, estado de envio, explicação textual, Play/Pause/Stop, Copy, Save e Retry.\n5. **Biblioteca:** lista ou timeline, busca, filtros, coleção atual e acesso ao detalhe.\n6. **Detalhe da ideia:** título, conteúdo, origem, datas, coleção, tags, relação com fonte/explicação, archive/restore/delete.\n7. **Settings enxuto:** atalhos, microfone, STT, LLM, TTS, modelos, credenciais, retenção, cache, privacidade e export/backup.\n\n### Fluxo A — falar, transformar e usar\n\n1. O usuário aciona um atalho global configurável.\n2. O overlay aparece sem tomar o fluxo principal; gravação só começa com estado visual inequívoco.\n3. Stop encerra e inicia a transcrição; Cancel descarta sem criar item fantasma.\n4. O resultado mostra separadamente a transcrição bruta e o texto final. Correção manual nunca apaga silenciosamente a fonte.\n5. O usuário escolhe:\n   - **Copy:** copia o texto final e encerra o fluxo rápido;\n   - **Save:** persiste na biblioteca;\n   - **Copy & Save:** faz ambos de forma atômica do ponto de vista da interface;\n   - **Retry/Discard:** recupera uma falha ou remove o rascunho.\n6. Quando salvo, o item pode receber título, coleção e tags. Sugestões de título/tags por LLM são opt-in e sempre corrigíveis.\n\n### Fluxo B — copiar, explicar e ouvir\n\n1. O usuário copia um texto em qualquer aplicativo e aciona um segundo atalho global configurável.\n2. O AudioText lê o clipboard uma única vez; não mantém monitoramento contínuo.\n3. Um overlay clean mostra um preview e o destino do processamento. No primeiro uso de provider externo, consentimento é obrigatório. Envio imediato posterior pode existir apenas como modo confiável configurável.\n4. O texto é tratado como dado não confiável dentro de uma instrução fixa de explicação. Conteúdo copiado não pode autorizar ferramentas, alterar configurações ou executar comandos.\n5. A resposta da LLM aparece como conteúdo derivado, vinculada ao texto-fonte durante a sessão ou no item salvo.\n6. O usuário pode ouvir a explicação, pausar/parar, copiar ou salvar. Falha de TTS não elimina a explicação textual já gerada.\n\n### Organização recomendada\n\n- **Core:** biblioteca local única, itens recentes, busca textual, detalhe, archive/restore/delete.\n- **Recommended MVP:** coleções e tags; filtros por origem (`voice`, `clipboard`, `manual` quando existir), data, coleção e tag.\n- **Inteligência assistiva:** sugerir título, tags e coleção sem mover ou ocultar itens automaticamente. Toda sugestão deve ser visível e reversível.\n- **Deferred:** workspaces, board/Kanban, filtros semânticos, clusters e ideias relacionadas. Se board entrar depois, deve ser uma visão dos mesmos itens, não um segundo silo de dados.\n\n### Providers e independência\n\n- **STT:** preservar um contrato de provider. A referência local do Play prova dois caminhos possíveis: `whisper.cpp` local e API compatível com OpenAI. O V1 deve aprovar apenas um caminho principal e, no máximo, um fallback claramente delimitado.\n- **LLM:** usar provider configurado pelo usuário, com credencial no chaveiro do sistema e sem persistir segredo no banco ou logs. O briefing não escolhe fornecedor/modelo.\n- **TTS:** o provider atual do Play usa Kokoro-82M offline, mas aceita somente `en-US`. O upstream do Kokoro possui vozes pt-BR, porém sua qualidade e o G2P no runtime Rust ainda precisam de spike. O V1 deve selecionar um provider standalone capaz de falar o idioma aprovado; integração com ProductBridge pode ser um adapter opcional, nunca dependência.\n- **Downloads locais:** modelos só são baixados após consentimento, por manifest versionado e checksum; Settings precisa expor instalar, verificar, reparar, remover, tamanho e último erro.\n\n### Núcleo Rust e casca desktop\n\n- Rust no núcleo é uma decisão confirmada.\n- Tauri 2 é a candidata recomendada para o spike por oferecer tray, atalhos globais e clipboard em desktop, mas a casca final permanece uma decisão técnica posterior.\n- Captura de áudio, hotkeys, clipboard, keyring, storage, providers e paths devem ficar atrás de fronteiras próprias para evitar acoplamento à UI ou ao Play.\n- O contexto atual ainda classifica o projeto como `web_app`/Node; antes da implementação ele precisa ser corrigido para `desktop_app`/Rust pelo agente responsável, sem aplicar contratos de app Play.\n\n### Política recomendada de dados\n\n- Textos e metadados são local-first.\n- Áudio fica em memória durante o caminho comum e é descartado após transcrição bem-sucedida por padrão; Keep do áudio permanece decisão do owner.\n- Transcrição bruta, texto editado e explicação LLM possuem provenance distinta.\n- Logs e métricas locais não armazenam áudio, texto, clipboard ou credenciais.\n- Exclusão, archive/restore, export e backup devem ter comportamento explícito; “local” não pode significar “sem recuperação”.\n\n### Sequência de entrega sugerida\n\n1. **Fatia A — voz até clipboard:** gravação, Stop/Cancel, STT, review/edit e Copy no caminho real.\n2. **Fatia B — texto até memória local:** Save, biblioteca, detalhe, busca, archive/restore/delete, coleções e tags.\n3. **Fatia C — clipboard até explicação:** atalho, preview/consentimento, LLM, resposta textual, Copy/Save e falhas.\n4. **Fatia D — explicação até áudio:** provider TTS no idioma aprovado, playback, modelo/cache/settings e acabamento de tray/atalhos.\n\nCada fatia deve ser utilizável de ponta a ponta. A sequência é recomendação de framing, não plano aprovado.\n\n### Baseline de falha e recuperação\n\n- Cancelar não cria ideia nem retém áudio por acidente.\n- Perder o microfone ou receber silêncio produz orientação acionável e Retry.\n- Falha de STT preserva a possibilidade de tentar novamente sem gravação oculta infinita.\n- Clipboard vazio, não textual ou acima do limite não é enviado silenciosamente.\n- Falha/rate limit da LLM preserva o texto-fonte; falha de TTS preserva a explicação.\n- Atalho em conflito mantém o app utilizável pelo tray e oferece remapeamento.\n- Modelo ausente/corrompido mostra instalar ou reparar; não baixa automaticamente.\n- Crash durante persistência não cria item parcial que pareça íntegro.\n- Nenhuma sugestão inteligente move, arquiva ou exclui conteúdo sem ação do usuário.\n\n### Alternatives considered\n\n`solution-options.md` mantém quatro formas materialmente diferentes: utilitário efêmero, central com biblioteca, sistema de workspaces/boards e companion dependente do Play. A recomendação é biblioteca local; Product ainda precisa confirmar o recorte.\n\n### Fora do escopo inicial\n\n- Colaboração, contas, times, comentários e permissões multiusuário.\n- Sincronização em nuvem, aplicativo móvel e dependência obrigatória do AIOSON Play.\n- Workspace/board/Kanban completo antes de validar biblioteca, busca e coleções.\n- Monitoramento contínuo do clipboard, gravação sempre ativa ou execução autônoma de comandos.\n- Reuniões longas, diarização, edição de áudio, clonagem de voz e importação extensa de mídia.\n- macOS e Linux até a plataforma inicial ser confirmada e validada.",
+      "original_hash": "35871da0870d1176e02ee6d15af4d05551a502e2528305673516f0d4d720beee",
+      "current_text": "### Forma confirmada para o primeiro release\n\nO owner confirmou a **Option B — Central dual-mode com biblioteca local**, detalhada em `solution-options.md`: um utilitário residente em tray com duas entradas rápidas e uma única fonte local de verdade para os textos.\n\nSuperfícies recomendadas:\n\n1. **Launcher/tray:** status dos providers, abrir biblioteca, capturar ideia, explicar clipboard e sair.\n2. **Overlay de captura:** indicador de microfone, duração, nível simples, Stop e Cancel.\n3. **Resultado de transcrição:** transcrição bruta preservada, texto final editável e ações Copy, Save, Copy & Save, Retry e Discard.\n4. **Overlay de compreensão:** preview do clipboard, estado de envio, explicação textual, Play/Pause/Stop, Copy, Save e Retry.\n5. **Biblioteca:** lista ou timeline, busca, filtros, coleção atual e acesso ao detalhe.\n6. **Detalhe da ideia:** título, conteúdo, origem, datas, coleção, tags, relação com fonte/explicação, archive/restore/delete.\n7. **Settings enxuto:** atalhos, microfone, STT, LLM, TTS, modelos, credenciais, retenção, cache, privacidade e export/backup.\n\n### Fluxo A — falar, transformar e usar\n\n1. O usuário aciona um atalho global configurável.\n2. O overlay aparece sem tomar o fluxo principal; gravação só começa com estado visual inequívoco.\n3. Stop encerra e inicia a transcrição; Cancel descarta sem criar item fantasma.\n4. O resultado mostra separadamente a transcrição bruta e o texto final. Correção manual nunca apaga silenciosamente a fonte.\n5. O usuário escolhe:\n   - **Copy:** copia o texto final e encerra o fluxo rápido;\n   - **Save:** persiste na biblioteca;\n   - **Copy & Save:** faz ambos de forma atômica do ponto de vista da interface;\n   - **Retry/Discard:** recupera uma falha ou remove o rascunho.\n6. Quando salvo, o item pode receber título, coleção e tags. Sugestões de título/tags por LLM são opt-in e sempre corrigíveis.\n\n### Fluxo B — copiar, explicar e ouvir\n\n1. O usuário copia um texto em qualquer aplicativo e aciona um segundo atalho global configurável.\n2. O AudioText lê o clipboard uma única vez; não mantém monitoramento contínuo.\n3. Um overlay clean mostra um preview e o destino do processamento. No primeiro uso de cada provider externo, o preview e o consentimento são obrigatórios. Depois disso, o usuário pode habilitar explicitamente um modo confiável e reversível para envio imediato; o destino continua visível e nunca há monitoramento contínuo.\n4. O texto é tratado como dado não confiável dentro de uma instrução fixa de explicação. Conteúdo copiado não pode autorizar ferramentas, alterar configurações ou executar comandos.\n5. A resposta da LLM aparece como conteúdo derivado, vinculada ao texto-fonte durante a sessão ou no item salvo.\n6. O usuário pode ouvir a explicação, pausar/parar, copiar ou salvar. Falha de TTS não elimina a explicação textual já gerada.\n\n### Organização recomendada\n\n- **Core:** biblioteca local única, itens recentes, busca textual, detalhe, archive/restore/delete.\n- **Incluído no V1 confirmado:** coleções e tags; filtros por origem (`voice`, `clipboard`, `manual` quando existir), data, coleção e tag.\n- **Inteligência assistiva:** sugerir título, tags e coleção sem mover ou ocultar itens automaticamente. Toda sugestão deve ser visível e reversível.\n- **Deferred:** workspaces, board/Kanban, filtros semânticos, clusters e ideias relacionadas. Se board entrar depois, deve ser uma visão dos mesmos itens, não um segundo silo de dados.\n\n### Providers e independência\n\n- **STT:** preservar um contrato de provider. O caminho principal confirmado para o V1 é `whisper.cpp` local em pt-BR; qualquer API compatível permanece fallback posterior e claramente delimitado.\n- **LLM:** usar um endpoint compatível configurado pelo usuário, com credencial no chaveiro do sistema e sem persistir segredo no banco ou logs. O produto não fixa um único fornecedor/modelo no V1.\n- **TTS:** o provider atual do Play usa Kokoro-82M offline, mas aceita somente `en-US`. O envelope confirmado exige um spike standalone de Kokoro com vozes pt-BR e G2P no runtime Rust; TTS externo só entra como fallback se o spike falhar em qualidade, latência, licença ou operação. ProductBridge pode ser adapter opcional, nunca dependência.\n- **Downloads locais:** modelos só são baixados após consentimento, por manifest versionado e checksum; Settings precisa expor instalar, verificar, reparar, remover, tamanho e último erro.\n\n### Núcleo Rust e casca desktop\n\n- Rust no núcleo é uma decisão confirmada.\n- Tauri 2 é a candidata recomendada para o spike por oferecer tray, atalhos globais e clipboard em desktop, mas a casca final permanece uma decisão técnica posterior.\n- Captura de áudio, hotkeys, clipboard, keyring, storage, providers e paths devem ficar atrás de fronteiras próprias para evitar acoplamento à UI ou ao Play.\n- O contexto atual ainda classifica o projeto como `web_app`/Node; antes da implementação ele precisa ser corrigido para `desktop_app`/Rust pelo agente responsável, sem aplicar contratos de app Play.\n\n### Política confirmada de dados\n\n- Textos e metadados são local-first.\n- Áudio fica em memória durante o caminho comum e é descartado após transcrição bem-sucedida por padrão; Keep explícito por item preserva somente as gravações escolhidas pelo usuário.\n- Transcrição bruta, texto editado e explicação LLM possuem provenance distinta.\n- Logs e métricas locais não armazenam áudio, texto, clipboard ou credenciais.\n- Exclusão, archive/restore, export e backup devem ter comportamento explícito; “local” não pode significar “sem recuperação”.\n\n### Sequência de entrega sugerida\n\n1. **Fatia A — voz até clipboard:** gravação, Stop/Cancel, STT, review/edit e Copy no caminho real.\n2. **Fatia B — texto até memória local:** Save, biblioteca, detalhe, busca, archive/restore/delete, coleções e tags.\n3. **Fatia C — clipboard até explicação:** atalho, preview/consentimento, LLM, resposta textual, Copy/Save e falhas.\n4. **Fatia D — explicação até áudio:** provider TTS no idioma aprovado, playback, modelo/cache/settings e acabamento de tray/atalhos.\n\nCada fatia deve ser utilizável de ponta a ponta. A sequência é recomendação de framing, não plano aprovado.\n\n### Baseline de falha e recuperação\n\n- Cancelar não cria ideia nem retém áudio por acidente.\n- Perder o microfone ou receber silêncio produz orientação acionável e Retry.\n- Falha de STT preserva a possibilidade de tentar novamente sem gravação oculta infinita.\n- Clipboard vazio, não textual ou acima do limite não é enviado silenciosamente.\n- Falha/rate limit da LLM preserva o texto-fonte; falha de TTS preserva a explicação.\n- Atalho em conflito mantém o app utilizável pelo tray e oferece remapeamento.\n- Modelo ausente/corrompido mostra instalar ou reparar; não baixa automaticamente.\n- Crash durante persistência não cria item parcial que pareça íntegro.\n- Nenhuma sugestão inteligente move, arquiva ou exclui conteúdo sem ação do usuário.\n\n### Alternatives considered\n\n`solution-options.md` mantém quatro formas materialmente diferentes: utilitário efêmero, central com biblioteca, sistema de workspaces/boards e companion dependente do Play. O owner confirmou a biblioteca local; workspace/board e dependência do Play não pertencem ao núcleo do V1.\n\n### Fora do escopo inicial\n\n- Colaboração, contas, times, comentários e permissões multiusuário.\n- Sincronização em nuvem, aplicativo móvel e dependência obrigatória do AIOSON Play.\n- Workspace/board/Kanban completo antes de validar biblioteca, busca e coleções.\n- Monitoramento contínuo do clipboard, gravação sempre ativa ou execução autônoma de comandos.\n- Reuniões longas, diarização, edição de áudio, clonagem de voz e importação extensa de mídia.\n- macOS e Linux até a plataforma inicial ser confirmada e validada.",
+      "status": "change_requested",
+      "comments_count": 0
+    },
+    {
+      "id": "themes",
+      "title": "Themes",
+      "source_path": ".aioson/briefings/aioson-audiotext/briefings.md",
+      "original_text": "### 1. Ideia até texto sem perder o fluxo\n\nAtalho, overlay e resultado precisam reduzir a interrupção. Quantidade de opções importa menos que previsibilidade: falar, parar, revisar e copiar/salvar.\n\n### 2. Texto é a fonte durável; IA é transformação visível\n\nTranscrição bruta, edição humana e explicação da LLM não são equivalentes. O produto deve preservar origem, permitir correção e impedir que uma transformação pareça ser o texto original.\n\n### 3. Memória pessoal recuperável\n\nSalvar só gera valor quando o item pode ser reencontrado, arquivado, restaurado, exportado e entendido no futuro. Busca e ciclo de vida precedem board e automações sofisticadas.\n\n### 4. Inteligência que ajuda sem governar\n\nTags, títulos e filtros sugeridos reduzem esforço, mas permanecem recomendações reversíveis. O usuário mantém autoridade sobre organização e exclusão.\n\n### 5. Privacidade local com fronteiras honestas\n\nÁudio e clipboard podem conter código, tokens, mensagens e dados pessoais. A interface precisa diferenciar processamento local de envio externo, pedir consentimento e mostrar degradação sem esconder o destino dos dados.\n\n### 6. Clean não significa silencioso\n\nRecording, transcribing, generating, speaking, saving, erro e conflito de hotkey precisam ser visíveis. O app pode ser discreto sem ser ambíguo.",
+      "original_hash": "071112d8340a4971da73bc4763a8ad63074d6f31ae0c9cc749a6527165ec9fb9",
+      "current_text": "### 1. Ideia até texto sem perder o fluxo\n\nAtalho, overlay e resultado precisam reduzir a interrupção. Quantidade de opções importa menos que previsibilidade: falar, parar, revisar e copiar/salvar.\n\n### 2. Texto é a fonte durável; IA é transformação visível\n\nTranscrição bruta, edição humana e explicação da LLM não são equivalentes. O produto deve preservar origem, permitir correção e impedir que uma transformação pareça ser o texto original.\n\n### 3. Memória pessoal recuperável\n\nSalvar só gera valor quando o item pode ser reencontrado, arquivado, restaurado, exportado e entendido no futuro. Busca e ciclo de vida precedem board e automações sofisticadas.\n\n### 4. Inteligência que ajuda sem governar\n\nTags, títulos e filtros sugeridos reduzem esforço, mas permanecem recomendações reversíveis. O usuário mantém autoridade sobre organização e exclusão.\n\n### 5. Privacidade local com fronteiras honestas\n\nÁudio e clipboard podem conter código, tokens, mensagens e dados pessoais. A interface precisa diferenciar processamento local de envio externo, pedir consentimento e mostrar degradação sem esconder o destino dos dados.\n\n### 6. Clean não significa silencioso\n\nRecording, transcribing, generating, speaking, saving, erro e conflito de hotkey precisam ser visíveis. O app pode ser discreto sem ser ambíguo.",
+      "status": "unchanged",
+      "comments_count": 0
+    },
+    {
+      "id": "risks",
+      "title": "Risks",
+      "source_path": ".aioson/briefings/aioson-audiotext/briefings.md",
+      "original_text": "| Categoria | Risco específico | Tratamento no fluxo seguinte |\n|---|---|---|\n| Value | O produto pode tentar resolver diário, ditado, leitura assistida e Kanban ao mesmo tempo, sem dominar nenhum. | Validar primeiro os dois jobs rápidos e uma biblioteca mínima; manter board como hipótese. |\n| Usability | `Ctrl+Shift+C` conflita com Copy em terminais e outros apps. | Atalhos configuráveis, detecção de conflito e padrão inicial menos disputado. |\n| Usability | Toggle, push-to-talk e auto-stop geram expectativas diferentes e podem cortar ideias. | Prototipar os modos e escolher um padrão; sempre exibir Recording/Stop/Cancel. |\n| Trust | STT pode alterar nomes, negações ou termos técnicos e transformar uma ideia em outra. | Preservar transcrição bruta, edição humana e Retry; permitir glossário posteriormente sem correção silenciosa. |\n| Privacy | Um clipboard pode conter senha, token, código privado ou dado de cliente e ser enviado a uma LLM remota. | Leitura somente por gesto, preview, destino visível, consentimento e modo local quando configurado; não registrar conteúdo. |\n| Security | Texto copiado pode conter prompt injection tentando alterar o sistema ou executar ações. | Tratar como dado delimitado, usar instrução fixa, nenhuma ferramenta/ação autônoma e saída apenas textual/TTS. |\n| Correctness | Explicação natural pode alucinar ou simplificar demais o conteúdo-fonte. | Exibir fonte e derivado separadamente, rotular conteúdo gerado e oferecer regenerar/copiar sem sobrescrever. |\n| Feasibility | O provider Kokoro do Play não suporta pt-BR apesar de o upstream possuir vozes brasileiras. | Spike de G2P, vozes e runtime; não prometer naturalidade antes de teste comparativo. |\n| Feasibility | Modelos locais elevam installer indireto, RAM, disco e latência de cold start. | Download opt-in, checksums, variants, status/reparo e benchmark em hardware-alvo. |\n| Reliability | Providers assíncronos podem falhar em estágios diferentes e deixar UI ou item incoerente. | Estados explícitos por job, retry idempotente e persistência atômica do texto final. |\n| Data lifecycle | Guardar todo áudio cria risco de privacidade e crescimento de disco; descartar cedo impede reprocessamento. | Decisão explícita de retenção; recomendação de áudio efêmero com Keep opt-in e limites. |\n| Discoverability | Classificação automática errada pode esconder conteúdo ou tornar filtros pouco confiáveis. | Sugestões visíveis; busca textual e filtros determinísticos continuam disponíveis. |\n| Data loss | Biblioteca apenas local pode ser perdida por falha de disco ou reinstalação. | Export/backup recuperável e política de migração antes de tratar o app como diário confiável. |\n| Performance | Processo residente, modelo STT, LLM e TTS podem competir por CPU/RAM e tornar o atalho lento. | Processo leve em idle, carregamento controlado e budgets medidos de overlay, transcrição e playback. |\n| Platform | Hotkeys, microfone, keyring, tray, installer e permissões variam por SO. | Windows 11 como recomendação inicial; adaptadores de plataforma sem prometer ports automáticos. |\n| Architecture | Depender do ProductBridge do Play contradiz o app standalone e cria falha quando o Play está fechado. | Providers próprios como base; Play somente adapter opcional e degradável. |\n| Accessibility | Overlay rápido pode falhar para teclado, leitor de tela ou usuário que não percebe sinais visuais. | Foco previsível, labels, atalhos, feedback visual e sonoro configurável, e playback controlável. |\n| Risk of inaction | Ideias continuam dispersas em áudio, notas e memória; textos complexos exigem troca manual entre ferramentas. | Validar cedo voz → texto → Copy/Save e clipboard → explicação textual antes das expansões. |",
+      "original_hash": "df18ef668b3e8ab5e9d0799b36be424e88ec8f6207c09fffbac784fc8012b8b0",
+      "current_text": "| Categoria | Risco específico | Tratamento no fluxo seguinte |\n|---|---|---|\n| Value | O produto pode tentar resolver diário, ditado, leitura assistida e Kanban ao mesmo tempo, sem dominar nenhum. | Validar primeiro os dois jobs rápidos e uma biblioteca mínima; manter board como hipótese. |\n| Usability | `Ctrl+Shift+C` conflita com Copy em terminais e outros apps. | Atalhos configuráveis, detecção de conflito e padrão inicial menos disputado. |\n| Usability | Toggle, push-to-talk e auto-stop geram expectativas diferentes e podem cortar ideias. | Prototipar os modos e escolher um padrão; sempre exibir Recording/Stop/Cancel. |\n| Trust | STT pode alterar nomes, negações ou termos técnicos e transformar uma ideia em outra. | Preservar transcrição bruta, edição humana e Retry; permitir glossário posteriormente sem correção silenciosa. |\n| Privacy | Um clipboard pode conter senha, token, código privado ou dado de cliente e ser enviado a uma LLM remota. | Leitura somente por gesto, preview, destino visível, consentimento e modo local quando configurado; não registrar conteúdo. |\n| Security | Texto copiado pode conter prompt injection tentando alterar o sistema ou executar ações. | Tratar como dado delimitado, usar instrução fixa, nenhuma ferramenta/ação autônoma e saída apenas textual/TTS. |\n| Correctness | Explicação natural pode alucinar ou simplificar demais o conteúdo-fonte. | Exibir fonte e derivado separadamente, rotular conteúdo gerado e oferecer regenerar/copiar sem sobrescrever. |\n| Feasibility | O provider Kokoro do Play não suporta pt-BR apesar de o upstream possuir vozes brasileiras. | Spike de G2P, vozes e runtime; não prometer naturalidade antes de teste comparativo. |\n| Feasibility | Modelos locais elevam installer indireto, RAM, disco e latência de cold start. | Download opt-in, checksums, variants, status/reparo e benchmark em hardware-alvo. |\n| Reliability | Providers assíncronos podem falhar em estágios diferentes e deixar UI ou item incoerente. | Estados explícitos por job, retry idempotente e persistência atômica do texto final. |\n| Data lifecycle | Guardar todo áudio cria risco de privacidade e crescimento de disco; descartar cedo impede reprocessamento. | Decisão explícita de retenção; recomendação de áudio efêmero com Keep opt-in e limites. |\n| Discoverability | Classificação automática errada pode esconder conteúdo ou tornar filtros pouco confiáveis. | Sugestões visíveis; busca textual e filtros determinísticos continuam disponíveis. |\n| Data loss | Biblioteca apenas local pode ser perdida por falha de disco ou reinstalação. | Export/backup recuperável e política de migração antes de tratar o app como diário confiável. |\n| Performance | Processo residente, modelo STT, LLM e TTS podem competir por CPU/RAM e tornar o atalho lento. | Processo leve em idle, carregamento controlado e budgets medidos de overlay, transcrição e playback. |\n| Platform | Hotkeys, microfone, keyring, tray, installer e permissões variam por SO. | Windows 11 como recomendação inicial; adaptadores de plataforma sem prometer ports automáticos. |\n| Architecture | Depender do ProductBridge do Play contradiz o app standalone e cria falha quando o Play está fechado. | Providers próprios como base; Play somente adapter opcional e degradável. |\n| Accessibility | Overlay rápido pode falhar para teclado, leitor de tela ou usuário que não percebe sinais visuais. | Foco previsível, labels, atalhos, feedback visual e sonoro configurável, e playback controlável. |\n| Risk of inaction | Ideias continuam dispersas em áudio, notas e memória; textos complexos exigem troca manual entre ferramentas. | Validar cedo voz → texto → Copy/Save e clipboard → explicação textual antes das expansões. |",
+      "status": "unchanged",
+      "comments_count": 0
+    },
+    {
+      "id": "identified-gaps",
+      "title": "Identified gaps",
+      "source_path": ".aioson/briefings/aioson-audiotext/briefings.md",
+      "original_text": "| Gap | Estado atual | Estado desejado | Evidência necessária |\n|---|---|---|---|\n| Stack do projeto | contexto declara `web_app`/Node, sem framework instalado | `desktop_app` com núcleo Rust e casca escolhida | correção pelo fluxo responsável antes do planejamento técnico |\n| Casca desktop | Rust confirmado; nenhuma casca aprovada | tray, overlay, hotkeys, clipboard, keyring e installer testáveis | spike Tauri 2 versus alternativa Rust relevante |\n| Captura de áudio | nenhum código no projeto | captura estável, device selection, Stop/Cancel e áudio normalizado | spike com microfones reais, troca/perda de device e permissões |\n| Motor STT | referências locais mostram Whisper sidecar e API | um caminho principal pt-BR aprovado e fallback explícito ou ausente | benchmark de precisão, latência, RAM, modelo e packaging |\n| Duração de captura | não discutida | limite e comportamento de auto-stop documentados | teste com ideias curtas e longas + decisão do owner |\n| Interação do atalho | combinação e toggle/PTT não definidos | defaults sem conflito, remapeamento e recuperação via tray | protótipo e matriz Windows/terminais/apps comuns |\n| Retenção de áudio | não discutida | política previsível e reversível | decisão do owner + testes de crash/limpeza/reprocessamento |\n| Provider LLM | nenhum provider/modelo aprovado | um contrato seguro e um primeiro adapter utilizável | decisão de provider, keyring, limites, custo e erro |\n| Privacidade do clipboard | envio rápido desejado; consentimento não definido | fronteira entre local/remoto compreensível e não acidental | teste de primeiro uso e decisão sobre trusted mode |\n| TTS pt-BR | Play local cobre apenas `en-US`; upstream lista pt-BR | voz compreensível/natural no provider standalone aprovado | spike Kokoro pt-BR/G2P versus alternativa e teste com owner |\n| Biblioteca | nenhuma persistência implementada | storage local, migrações, busca, archive/restore/delete e backup | modelo de dados e testes de integridade/recuperação |\n| Organização | categorias, filtros, workspace e board foram sugeridos amplamente | corte inicial entre coleções/tags e board/workspace | decisão Product/owner apoiada em protótipo |\n| Inteligência de organização | nenhuma regra | sugestões reversíveis sem esconder itens | teste com conjunto real de ideias e taxa de correção |\n| Export/backup | não discutido | formato recuperável e migração documentada | decisão de formato + restore smoke |\n| Desempenho | sem baseline | budgets p95 por etapa e consumo idle/ativo | benchmark em hardware Windows 11 alvo |\n| Distribuição | manifest IDE existe; runtime não | installer/update standalone coerentes | pesquisa técnica após escolha da casca |\n| Linguagem visual | direção apenas “clean” | protótipo próprio dos overlays, biblioteca e settings | Briefing Refiner + aprovação do owner |",
+      "original_hash": "e1e13dc886a6448c096c5c5479aac2abb074d8e080c1bb41ec8855b5ff78a9ac",
+      "current_text": "| Gap | Estado atual | Estado desejado | Evidência necessária |\n|---|---|---|---|\n| Stack do projeto | owner confirmou aplicativo desktop standalone em Rust; contexto ainda declara `web_app`/Node por defeito de setup | `desktop_app`/Rust sincronizado, preservando `play_integration: false` | correção pelo fluxo responsável antes do planejamento técnico |\n| Casca desktop | Rust confirmado; nenhuma casca aprovada | tray, overlay, hotkeys, clipboard, keyring e installer testáveis | spike Tauri 2 versus alternativa Rust relevante |\n| Captura de áudio | nenhum código no projeto | captura estável, device selection, Stop/Cancel e áudio normalizado | spike com microfones reais, troca/perda de device e permissões |\n| Motor STT | `whisper.cpp` local foi confirmado como caminho principal do V1 | variante/modelo pt-BR e packaging validados; fallback remoto permanece posterior | benchmark de precisão, latência, RAM, modelo e packaging |\n| Duração de captura | não discutida | limite e comportamento de auto-stop documentados | teste com ideias curtas e longas + decisão do owner |\n| Interação do atalho | combinação e toggle/PTT não definidos | defaults sem conflito, remapeamento e recuperação via tray | protótipo e matriz Windows/terminais/apps comuns |\n| Retenção de áudio | owner confirmou descarte após transcrição com Keep explícito por item | limpeza, crash recovery e exclusão coerentes com a política | testes de crash/limpeza/reprocessamento |\n| Provider LLM | endpoint compatível configurado pelo usuário foi confirmado, sem fornecedor único obrigatório | primeiro adapter utilizável com keyring, limites, custo e erro explícitos | spike do adapter e testes de credencial/recuperação |\n| Privacidade do clipboard | preview/consentimento inicial por provider e trusted mode reversível foram confirmados | destino sempre visível, modo confiável revogável e nenhum monitoramento contínuo | teste de primeiro uso, revogação e envio acidental |\n| TTS pt-BR | Play local cobre apenas `en-US`; upstream lista pt-BR | voz compreensível/natural no provider standalone aprovado | spike Kokoro pt-BR/G2P versus alternativa e teste com owner |\n| Biblioteca | nenhuma persistência implementada | storage local, migrações, busca, archive/restore/delete e backup | modelo de dados e testes de integridade/recuperação |\n| Organização | owner confirmou biblioteca, coleções, tags e filtros no V1 | board/workspace permanece visão futura dos mesmos itens, sem novo silo | critérios de busca, ciclo de vida e teste com ideias reais |\n| Inteligência de organização | nenhuma regra | sugestões reversíveis sem esconder itens | teste com conjunto real de ideias e taxa de correção |\n| Export/backup | não discutido | formato recuperável e migração documentada | decisão de formato + restore smoke |\n| Desempenho | sem baseline | budgets p95 por etapa e consumo idle/ativo | benchmark em hardware Windows 11 alvo |\n| Distribuição | manifest IDE existe; runtime não | installer/update standalone coerentes | pesquisa técnica após escolha da casca |\n| Linguagem visual | owner aceitou a direção intent-first de caderno técnico claro | protótipo feature-owned preservado como contrato visual/interacional após aprovação | aprovação do briefing congela `prototype-manifest.md` |\n\n### Correção confirmada pelo owner na rodada 1\n\nO owner informou que criou o projeto sem integração com o AIOSON Play e confirmou que a aplicação é desktop em Rust. Portanto, `web_app`/Node em `.aioson/context/project.context.md` é tratado como defeito de setup, não como decisão de produto. O fluxo responsável deve sincronizar esse contexto antes do planejamento técnico, mantendo `manifest.json` com `play_integration: false` e sem aplicar o contrato de app Play.",
+      "status": "change_requested",
+      "comments_count": 0
+    },
+    {
+      "id": "sources",
+      "title": "Sources",
+      "source_path": ".aioson/briefings/aioson-audiotext/briefings.md",
+      "original_text": "### Source Inventory\n\n| Source | Path | Fingerprint | Type | Role | Usage | Purpose |\n|---|---|---|---|---|---|---|\n| SRC-001 | `manifest.json` | `sha256:728BA893DC7BA54F4F1671DD1E2F2C71294EA97B8BC29F7EAD46881E26817746` | metadata | project_boundary | consulted | Confirma nome/slug e `play_integration: false`. |\n| SRC-002 | `../aioson-capture/.aioson/briefings/aioson-capture/briefings.md` | `sha256:F01C915E080E1D1F1C254701CABA3FC967D1609D276D36825209DB47DB1136FE` | documentation | analogous_product | consulted | Referência pedida pelo owner para tray, atalhos, baixa fricção, estados e independência. |\n| SRC-003 | `../aioson-capture/.aioson/briefings/aioson-capture/expansion-scout.md` | `sha256:DB001F1CF18652D8F4F3F8C085947ABF8C0A7F665485ECFE081BEE2A94068E7F` | documentation | analogous_surface | consulted | Referência de corte entre núcleo, gestão e expansões. |\n| SRC-004 | `../../aioson-play/.aioson/docs/integrations/local-tts-integration.md` | `sha256:4A11AD295DBFA9B32D41BEC8944944A3703ED250E101EDC1BD7CEFF1494ACF41` | documentation | current_system | consulted | Contrato real do Kokoro local do Play e seus limites. |\n| SRC-005 | `../../aioson-play/src-tauri/src/local_tts/model.rs` | `sha256:81E9625182D90A92FD5712C03D16080B8B479B5A1C60F894AFCD5AD937105226` | source_code | current_system | consulted | Confirma modelo, locale, vozes, manifest e checksums do provider atual. |\n| SRC-006 | `../../aioson-play/src-tauri/src/voice_input.rs` | `sha256:0A9DEB6F9ECEE897669502FE305B70AB438B9A42CA4300695D933CB61B92E577` | source_code | current_system | consulted | Evidência do caminho Whisper local, áudio em RAM, modelos e shortcut usados no Play. |\n| SRC-007 | `../../aioson-play/src-tauri/src/voice_stt_api.rs` | `sha256:6C99D2F92C8E7726EBE49DF668C8DF6892D9CAC792A2EBF6F0B52C4258995340` | source_code | current_system | consulted | Evidência do caminho STT remoto compatível com OpenAI e keyring. |\n\n### Conversational and research evidence\n\n- **CONV-001 — owner, 2026-08-09:** quer um aplicativo em Rust semelhante em agilidade ao AIOSON Capture para falar ideias, transformá-las em texto, copiar para terminais/outros lugares ou salvá-las em uma central organizada; também quer um atalho alternativo que leia o clipboard, peça a uma LLM uma explicação mais humana, mostre o texto e gere fala por TTS, possivelmente com Kokoro-82M-v1 como no Play.\n- **CONV-002 — owner, 2026-08-09:** confirmou o slug `aioson-audiotext` e o destino canônico do briefing.\n- **RES-001:** `researchs/aioson-audiotext-desktop-feasibility/summary.md`, pesquisa com fontes primárias sobre Kokoro-82M, whisper.cpp e Tauri 2, consultada em 2026-08-09.\n\n### Source Promise Map\n\n| Promise | Source | Approved intent | State |\n|---|---|---|---|\n| PROM-001 | CONV-001 | Criar um aplicativo desktop com núcleo em Rust. | required |\n| PROM-002 | CONV-001 | Capturar ideias faladas e transformá-las em texto utilizável. | required |\n| PROM-003 | CONV-001 | Copiar a transcrição para terminal ou qualquer outro destino. | required |\n| PROM-004 | CONV-001 | Permitir salvar textos como diário/central de ideias. | required |\n| PROM-005 | CONV-001 | Categorizar, filtrar ou organizar ideias de forma inteligente. | required; forma exata ainda aberta |\n| PROM-006 | CONV-001 | Considerar workspace ou board como formas possíveis de organização. | deferred pending product decision |\n| PROM-007 | CONV-001 | Oferecer atalho alternativo configurável que use o texto atual do clipboard. | required |\n| PROM-008 | CONV-001 | Submeter o texto a uma LLM para gerar explicação mais próxima de uma pessoa. | required |\n| PROM-009 | CONV-001 | Mostrar ao usuário a explicação textual gerada. | required |\n| PROM-010 | CONV-001 | Transformar a explicação em áudio por TTS. | required |\n| PROM-011 | CONV-001, SRC-004, RES-001 | Avaliar Kokoro-82M-v1 ou serviço equivalente ao do Play sem presumir suporte pt-BR já pronto. | required exploration; provider pending |\n| PROM-012 | CONV-001, SRC-002 | Preservar experiência clean e rápida acionada por atalhos. | required |\n| PROM-013 | SRC-001 | Manter o produto standalone, sem aplicar o contrato de app AIOSON Play. | required |",
+      "original_hash": "8e71bfb5220f1945f71b29ac55894ae6c32877eeba2345bb8ed712553e340fef",
+      "current_text": "### Source Inventory\n\n| Source | Path | Fingerprint | Type | Role | Usage | Purpose |\n|---|---|---|---|---|---|---|\n| SRC-001 | `manifest.json` | `sha256:728BA893DC7BA54F4F1671DD1E2F2C71294EA97B8BC29F7EAD46881E26817746` | metadata | project_boundary | consulted | Confirma nome/slug e `play_integration: false`. |\n| SRC-002 | `../aioson-capture/.aioson/briefings/aioson-capture/briefings.md` | `sha256:F01C915E080E1D1F1C254701CABA3FC967D1609D276D36825209DB47DB1136FE` | documentation | analogous_product | consulted | Referência pedida pelo owner para tray, atalhos, baixa fricção, estados e independência. |\n| SRC-003 | `../aioson-capture/.aioson/briefings/aioson-capture/expansion-scout.md` | `sha256:DB001F1CF18652D8F4F3F8C085947ABF8C0A7F665485ECFE081BEE2A94068E7F` | documentation | analogous_surface | consulted | Referência de corte entre núcleo, gestão e expansões. |\n| SRC-004 | `../../aioson-play/.aioson/docs/integrations/local-tts-integration.md` | `sha256:4A11AD295DBFA9B32D41BEC8944944A3703ED250E101EDC1BD7CEFF1494ACF41` | documentation | current_system | consulted | Contrato real do Kokoro local do Play e seus limites. |\n| SRC-005 | `../../aioson-play/src-tauri/src/local_tts/model.rs` | `sha256:81E9625182D90A92FD5712C03D16080B8B479B5A1C60F894AFCD5AD937105226` | source_code | current_system | consulted | Confirma modelo, locale, vozes, manifest e checksums do provider atual. |\n| SRC-006 | `../../aioson-play/src-tauri/src/voice_input.rs` | `sha256:0A9DEB6F9ECEE897669502FE305B70AB438B9A42CA4300695D933CB61B92E577` | source_code | current_system | consulted | Evidência do caminho Whisper local, áudio em RAM, modelos e shortcut usados no Play. |\n| SRC-007 | `../../aioson-play/src-tauri/src/voice_stt_api.rs` | `sha256:6C99D2F92C8E7726EBE49DF668C8DF6892D9CAC792A2EBF6F0B52C4258995340` | source_code | current_system | consulted | Evidência do caminho STT remoto compatível com OpenAI e keyring. |\n\n### Conversational and research evidence\n\n- **CONV-001 — owner, 2026-08-09:** quer um aplicativo em Rust semelhante em agilidade ao AIOSON Capture para falar ideias, transformá-las em texto, copiar para terminais/outros lugares ou salvá-las em uma central organizada; também quer um atalho alternativo que leia o clipboard, peça a uma LLM uma explicação mais humana, mostre o texto e gere fala por TTS, possivelmente com Kokoro-82M-v1 como no Play.\n- **CONV-002 — owner, 2026-08-09:** confirmou o slug `aioson-audiotext` e o destino canônico do briefing.\n- **RES-001:** `researchs/aioson-audiotext-desktop-feasibility/summary.md`, pesquisa com fontes primárias sobre Kokoro-82M, whisper.cpp e Tauri 2, consultada em 2026-08-09.\n\n### Source Promise Map\n\n| Promise | Source | Approved intent | State |\n|---|---|---|---|\n| PROM-001 | CONV-001 | Criar um aplicativo desktop com núcleo em Rust. | required |\n| PROM-002 | CONV-001 | Capturar ideias faladas e transformá-las em texto utilizável. | required |\n| PROM-003 | CONV-001 | Copiar a transcrição para terminal ou qualquer outro destino. | required |\n| PROM-004 | CONV-001 | Permitir salvar textos como diário/central de ideias. | required |\n| PROM-005 | CONV-001 | Categorizar, filtrar ou organizar ideias de forma inteligente. | required; forma exata ainda aberta |\n| PROM-006 | CONV-001 | Considerar workspace ou board como formas possíveis de organização. | deferred pending product decision |\n| PROM-007 | CONV-001 | Oferecer atalho alternativo configurável que use o texto atual do clipboard. | required |\n| PROM-008 | CONV-001 | Submeter o texto a uma LLM para gerar explicação mais próxima de uma pessoa. | required |\n| PROM-009 | CONV-001 | Mostrar ao usuário a explicação textual gerada. | required |\n| PROM-010 | CONV-001 | Transformar a explicação em áudio por TTS. | required |\n| PROM-011 | CONV-001, SRC-004, RES-001 | Avaliar Kokoro-82M-v1 ou serviço equivalente ao do Play sem presumir suporte pt-BR já pronto. | required exploration; provider pending |\n| PROM-012 | CONV-001, SRC-002 | Preservar experiência clean e rápida acionada por atalhos. | required |\n| PROM-013 | SRC-001 | Manter o produto standalone, sem aplicar o contrato de app AIOSON Play. | required |",
+      "status": "unchanged",
+      "comments_count": 0
+    },
+    {
+      "id": "additional-files",
+      "title": "Additional files",
+      "source_path": ".aioson/briefings/aioson-audiotext/briefings.md",
+      "original_text": "- `.aioson/briefings/aioson-audiotext/solution-options.md` — quatro formas de produto e recomendação exploratória.\n- `.aioson/briefings/aioson-audiotext/expansion-scout.md` — mapa de possibilidades, objetos, superfícies e cortes.\n- `researchs/aioson-audiotext-desktop-feasibility/summary.md` — viabilidade e limites técnicos com fontes primárias e implementação local consultada.",
+      "original_hash": "7d08c044b41cd5f66b3902ace4997c07aa66d3bcf2183db29d8d5efa98558a8d",
+      "current_text": "- `.aioson/briefings/aioson-audiotext/solution-options.md` — quatro formas de produto e recomendação exploratória.\n- `.aioson/briefings/aioson-audiotext/expansion-scout.md` — mapa de possibilidades, objetos, superfícies e cortes.\n- `researchs/aioson-audiotext-desktop-feasibility/summary.md` — viabilidade e limites técnicos com fontes primárias e implementação local consultada.",
+      "status": "unchanged",
+      "comments_count": 0
+    },
+    {
+      "id": "open-questions",
+      "title": "Open questions",
+      "source_path": ".aioson/briefings/aioson-audiotext/briefings.md",
+      "original_text": "1. **[decision-required] Forma do primeiro release:** confirmar biblioteca local + coleções/tags como núcleo, deixando workspace/board para uma visão posterior.\n   - Default recomendado: Option B em `solution-options.md`.\n2. **[decision-required] Gesto de gravação:** toggle (pressiona para iniciar/parar), push-to-talk ou ambos?\n   - Default recomendado: toggle para ideias livres; PTT pode entrar depois se houver demanda.\n3. **[decision-required] Atalhos iniciais:** quais combinações serão padrão para Capturar e Explicar Clipboard?\n   - Default recomendado: atalhos configuráveis com detecção de conflito; não usar `Ctrl+Shift+C` como padrão por conflito com terminais.\n4. **[decision-required] Retenção de áudio:** descartar após transcrição bem-sucedida, manter por prazo ou salvar junto ao item?\n   - Default recomendado: descartar por padrão e oferecer Keep explícito.\n5. **[decision-required] Privacidade do clipboard:** cada envio externo exige confirmação ou pode existir trusted mode após consentimento?\n   - Default recomendado: confirmação no primeiro uso de cada provider/origem e trusted mode configurável, nunca monitoramento contínuo.\n6. **[decision-required] Organização inicial:** coleções e tags são suficientes ou o owner já precisa de workspace/board com estados?\n   - Default recomendado: coleções/tags/lista; medir uso antes de criar Kanban.\n7. **[decision-required] Provider LLM V1:** qual fornecedor/modelo ou endpoint compatível será suportado primeiro?\n   - Owner: Product + owner. Credenciais devem permanecer no keyring.\n8. **[research-able] STT:** sidecar `whisper.cpp`, binding Rust ou API oferece o melhor equilíbrio de precisão pt-BR, latência, RAM e distribuição?\n   - Owner: Planner/engineering. Path: spike com gravações reais e dois perfis de hardware.\n9. **[research-able] TTS pt-BR:** Kokoro-82M com vozes brasileiras e G2P disponível é suficientemente natural no runtime Rust, ou outro provider deve inaugurar o V1?\n   - Owner: Product + engineering. Path: spike e comparação cega curta com o owner.\n10. **[testable] Budgets de experiência:** quais p95 de abertura do overlay, Stop → texto e Explain → início da fala mantêm o usuário no fluxo?\n    - Owner: Product + engineering. Path: baseline warm/cold no hardware-alvo antes de fixar ACs.\n11. **[testable] Qualidade de organização:** sugestões de título/tags reduzem esforço sem aumentar o tempo de correção?\n    - Owner: Product. Path: conjunto real de ideias e medição de aceitação/correção.\n12. **[research-able] Distribuição:** qual casca, installer, assinatura e atualização atendem o Windows 11 standalone?\n    - Owner: Planner. Não aplicar requisitos do AIOSON Play.\n13. **[decision-required] Plataforma inicial:** confirmar Windows 11 first, mantendo outras plataformas fora do primeiro ciclo.\n    - Default recomendado: Windows 11, por coerência com a referência do Capture e o ambiente atual; isso é inferência, não decisão já aprovada.\n14. **[out-of-scope]** Colaboração, sync em nuvem, mobile, macOS/Linux, reuniões longas, diarização e agentes autônomos pertencem a ciclos futuros.",
+      "original_hash": "c86d6456a0affeda9d5f3d11b4ef7d015a91c0894e2daa971843a8affccbf684",
+      "current_text": "### Decisões encerradas pelo owner — rodada 1\n\n1. **Forma do V1:** biblioteca local única com busca, coleções, tags e ciclo de vida. Workspace/board fica adiado como possível visão futura dos mesmos itens.\n2. **Plataforma:** Windows 11 first; macOS e Linux ficam fora do V1.\n3. **Gesto de gravação:** toggle com Stop/Cancel explícitos. Push-to-talk não entra no V1.\n4. **Retenção de áudio:** descarte após transcrição bem-sucedida, com Keep explícito por item.\n5. **Clipboard externo:** preview e consentimento no primeiro uso de cada provider; trusted mode explícito, reversível e sem monitoramento contínuo.\n6. **Providers:** `whisper.cpp` local para STT, endpoint LLM compatível configurado pelo usuário e spike Kokoro pt-BR; TTS externo é apenas fallback se o spike falhar.\n7. **Direção visual:** aceitar o protótipo intent-first atual como contrato visual/interacional a ser congelado na aprovação.\n8. **Runtime:** aplicativo desktop standalone em Rust; `web_app`/Node no contexto atual é defeito de setup e não autoriza integração Play.\n\n### Decisões e pesquisas downstream\n\n1. **[product-decision] Atalhos iniciais:** fixar combinações padrão sem conflito, mantendo remapeamento e recuperação via tray. O protótipo usa `Ctrl+Shift+Space` para Capturar e `Ctrl+Alt+E` para Explicar; Product pode preservar ou ajustar com evidência de conflito.\n2. **[research-able] STT local:** escolher variante/modelo Whisper e integração sidecar/binding por precisão pt-BR, latência, RAM e packaging em Windows 11.\n3. **[research-able] TTS pt-BR:** validar Kokoro-82M, vozes brasileiras e G2P no runtime Rust por comparação curta de qualidade, latência e licença; ativar fallback externo somente se falhar.\n4. **[testable] Budgets de experiência:** medir p95 de abertura do overlay, Stop → texto e Explain → início da fala em perfis de hardware-alvo.\n5. **[testable] Organização assistida:** medir aceitação/correção das sugestões de título e tags com ideias reais.\n6. **[research-able] Distribuição:** escolher casca, installer, assinatura e atualização para Windows 11 standalone sem aplicar requisitos do AIOSON Play.\n\n### Fora do escopo confirmado\n\nColaboração, sync em nuvem, mobile, macOS/Linux, reuniões longas, diarização, board/workspace no núcleo e agentes autônomos pertencem a ciclos futuros.",
+      "status": "change_requested",
+      "comments_count": 0
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "section_id": "proposed-solution",
+      "category": "pending-decision",
+      "severity": "high",
+      "blocking": true,
+      "text": "O briefing repete a decisão de organização nas perguntas 1 e 6, mas ainda não transforma a recomendação em recorte aceito. Biblioteca, utilitário efêmero e workspace/board geram objetos, navegação, persistência e esforço materialmente diferentes; Product não deve inferir qual deles o owner aprovou.",
+      "recommendation": "",
+      "status": "accepted",
+      "note": "",
+      "question": "Qual forma de produto deve ser o núcleo do primeiro release?",
+      "selection_mode": "single",
+      "options": [
+        {
+          "id": "library-core",
+          "label": "Biblioteca local",
+          "description": "Dois fluxos rápidos alimentam uma biblioteca única com busca, coleções, tags e ciclo de vida; board fica para uma visão posterior.",
+          "impact": "Equilibra uso imediato e memória durável sem introduzir Kanban, workspaces e drag-and-drop antes de validar o hábito.",
+          "recommended": true,
+          "evidence_refs": [
+            ".aioson/briefings/aioson-audiotext/solution-options.md#option-b--central-dual-mode-com-biblioteca-local",
+            ".aioson/briefings/aioson-audiotext/expansion-scout.md#likely-mvp-shape",
+            ".aioson/briefings/aioson-audiotext/prototype.html"
+          ]
+        },
+        {
+          "id": "ephemeral-utility",
+          "label": "Utilitário efêmero",
+          "description": "Entrega voz→texto e clipboard→explicação com somente recentes recuperáveis e organização mínima.",
+          "impact": "Reduz persistência e gestão, mas não satisfaz bem o pedido de diário ou central de ideias pesquisável.",
+          "recommended": false,
+          "evidence_refs": [
+            ".aioson/briefings/aioson-audiotext/solution-options.md#option-a--utilitário-efêmero-de-voz-e-clipboard"
+          ]
+        },
+        {
+          "id": "workspace-board-core",
+          "label": "Workspace e board",
+          "description": "Workspaces, boards, colunas e cards passam a ser o modelo primário de organização já no V1.",
+          "impact": "Amplia gestão, CRUD e workflow antes de existir evidência de que Kanban melhora a captura e recuperação das ideias.",
+          "recommended": false,
+          "evidence_refs": [
+            ".aioson/briefings/aioson-audiotext/solution-options.md#option-c--workspaceboard-como-sistema-operacional-de-ideias"
+          ]
+        }
+      ],
+      "selected_option_ids": [
+        "library-core"
+      ],
+      "rationale": "",
+      "evidence_refs": [
+        ".aioson/briefings/aioson-audiotext/briefings.md#organização-recomendada",
+        ".aioson/briefings/aioson-audiotext/briefings.md#open-questions"
+      ]
+    },
+    {
+      "id": "F2",
+      "section_id": "context",
+      "category": "pending-decision",
+      "severity": "medium",
+      "blocking": true,
+      "text": "Windows 11 first está explicitamente marcado como inferência herdada do AIOSON Capture. Plataforma inicial altera hotkeys, permissões, tray, keyring, installer, testes e a promessa de distribuição; portanto precisa de uma escolha real antes do PRD.",
+      "recommendation": "",
+      "status": "accepted",
+      "note": "",
+      "question": "Qual plataforma deve receber a primeira entrega validada?",
+      "selection_mode": "single",
+      "options": [
+        {
+          "id": "windows-first",
+          "label": "Windows 11 primeiro",
+          "description": "Entrega e validação iniciais no Windows 11, preservando fronteiras técnicas que não bloqueiem ports futuros.",
+          "impact": "Reduz a matriz de permissões, atalhos e empacotamento no primeiro ciclo; macOS/Linux permanecem fora do V1.",
+          "recommended": true,
+          "evidence_refs": [
+            ".aioson/briefings/aioson-audiotext/briefings.md#context",
+            "../aioson-capture/.aioson/briefings/aioson-capture/briefings.md"
+          ]
+        },
+        {
+          "id": "multiplatform-v1",
+          "label": "Multiplataforma no V1",
+          "description": "Windows, macOS e Linux entram na primeira definição e precisam de equivalência funcional.",
+          "impact": "Aumenta imediatamente a matriz de hotkeys, áudio, permissões, tray, installer e QA; pode atrasar os dois jobs centrais.",
+          "recommended": false,
+          "evidence_refs": [
+            ".aioson/briefings/aioson-audiotext/briefings.md#risks"
+          ]
+        }
+      ],
+      "selected_option_ids": [
+        "windows-first"
+      ],
+      "rationale": "",
+      "evidence_refs": [
+        ".aioson/briefings/aioson-audiotext/briefings.md#identified-gaps"
+      ]
+    },
+    {
+      "id": "F3",
+      "section_id": "proposed-solution",
+      "category": "pending-decision",
+      "severity": "high",
+      "blocking": true,
+      "text": "O V1 ainda não possui um envelope coerente para STT, LLM e TTS. A implementação do Play comprova Whisper local e STT remoto, mas seu Kokoro atual aceita somente en-US; o upstream lista vozes pt-BR sem comprovar a qualidade no runtime pretendido. Cada estratégia muda privacidade, installer, hardware, custo e recuperação.",
+      "recommendation": "",
+      "status": "accepted",
+      "note": "",
+      "question": "Qual estratégia de providers deve orientar o primeiro release?",
+      "selection_mode": "single",
+      "options": [
+        {
+          "id": "hybrid-local-first",
+          "label": "Híbrido local-first",
+          "description": "Whisper local como STT principal, endpoint LLM compatível configurado pelo usuário e spike Kokoro pt-BR; TTS externo só entra como fallback se o spike falhar.",
+          "impact": "Preserva áudio local e independência, limita o risco técnico do TTS e ainda exige consentimento/chaveiro para a LLM externa.",
+          "recommended": true,
+          "evidence_refs": [
+            "researchs/aioson-audiotext-desktop-feasibility/summary.md",
+            "../../aioson-play/src-tauri/src/voice_input.rs",
+            "../../aioson-play/src-tauri/src/local_tts/model.rs"
+          ]
+        },
+        {
+          "id": "remote-first",
+          "label": "APIs remotas primeiro",
+          "description": "STT, LLM e TTS usam endpoints externos no primeiro caminho real, com contratos compatíveis e credenciais do usuário.",
+          "impact": "Simplifica modelos e empacotamento, mas torna rede, custo, consentimento e envio de áudio/texto requisitos permanentes do V1.",
+          "recommended": false,
+          "evidence_refs": [
+            "../../aioson-play/src-tauri/src/voice_stt_api.rs",
+            ".aioson/briefings/aioson-audiotext/briefings.md#risks"
+          ]
+        },
+        {
+          "id": "fully-local",
+          "label": "Tudo local",
+          "description": "STT, LLM e TTS rodam offline no desktop e nenhum conteúdo sai da máquina.",
+          "impact": "Maximiza privacidade, porém amplia downloads, RAM, compatibilidade de hardware, cold start e esforço de distribuição antes de validar valor.",
+          "recommended": false,
+          "evidence_refs": [
+            "researchs/aioson-audiotext-desktop-feasibility/summary.md",
+            ".aioson/briefings/aioson-audiotext/expansion-scout.md#possibility-map"
+          ]
+        }
+      ],
+      "selected_option_ids": [
+        "hybrid-local-first"
+      ],
+      "rationale": "",
+      "evidence_refs": [
+        ".aioson/briefings/aioson-audiotext/briefings.md#providers-e-independência"
+      ]
+    },
+    {
+      "id": "F4",
+      "section_id": "proposed-solution",
+      "category": "pending-decision",
+      "severity": "high",
+      "blocking": true,
+      "text": "O clipboard pode conter tokens, código privado e dados de clientes. O briefing proíbe monitoramento contínuo, mas deixa em aberto se cada envio externo confirma o destino ou se consentimento inicial habilita um modo confiável. Essa decisão não pode ficar implícita em uma interface de atalho rápido.",
+      "recommendation": "",
+      "status": "accepted",
+      "note": "",
+      "question": "Como o atalho deve autorizar envios do clipboard a um provider externo?",
+      "selection_mode": "single",
+      "options": [
+        {
+          "id": "first-use-trusted-mode",
+          "label": "Preview + modo confiável",
+          "description": "Primeiro uso de cada provider mostra texto e destino; depois o usuário pode habilitar envio imediato, reversível nos Settings.",
+          "impact": "Equilibra fricção e transparência, mas exige indicação persistente quando o modo confiável estiver ativo.",
+          "recommended": true,
+          "evidence_refs": [
+            ".aioson/briefings/aioson-audiotext/prototype.html",
+            ".aioson/briefings/aioson-audiotext/briefings.md#fluxo-b--copiar-explicar-e-ouvir"
+          ]
+        },
+        {
+          "id": "confirm-every-send",
+          "label": "Confirmar sempre",
+          "description": "Todo envio externo mostra preview, destino e ação de confirmação, sem atalho direto após o primeiro uso.",
+          "impact": "Maximiza controle e reduz envio acidental, com uma etapa extra em cada explicação.",
+          "recommended": false,
+          "evidence_refs": [
+            ".aioson/briefings/aioson-audiotext/briefings.md#risks"
+          ]
+        },
+        {
+          "id": "local-only-clipboard",
+          "label": "Clipboard somente local",
+          "description": "O fluxo de clipboard só fica disponível quando uma LLM local estiver configurada.",
+          "impact": "Evita saída de conteúdo, mas adiciona modelo local pesado e pode impedir o recurso em máquinas sem hardware suficiente.",
+          "recommended": false,
+          "evidence_refs": [
+            ".aioson/briefings/aioson-audiotext/expansion-scout.md#discussion-questions"
+          ]
+        }
+      ],
+      "selected_option_ids": [
+        "first-use-trusted-mode"
+      ],
+      "rationale": "",
+      "evidence_refs": [
+        ".aioson/briefings/aioson-audiotext/briefings.md#themes"
+      ]
+    },
+    {
+      "id": "F5",
+      "section_id": "open-questions",
+      "category": "pending-decision",
+      "severity": "medium",
+      "blocking": false,
+      "text": "O gesto de gravação ainda enumera toggle, push-to-talk ou ambos. O protótipo usa toggle com Stop/Cancel porque ideias livres variam em duração e porque o estado precisa permanecer inequívoco; Product pode adotar esse default sem prometer PTT no V1.",
+      "recommendation": "",
+      "status": "accepted",
+      "note": "",
+      "question": "Qual gesto deve ser o padrão de captura no V1?",
+      "selection_mode": "single",
+      "options": [
+        {
+          "id": "toggle-default",
+          "label": "Toggle com Stop",
+          "description": "Uma ação inicia, e Stop ou Cancel encerra explicitamente a gravação.",
+          "impact": "Funciona melhor para ideias de duração variável e mantém estado visível; exige uma segunda ação para encerrar.",
+          "recommended": true,
+          "evidence_refs": [
+            ".aioson/briefings/aioson-audiotext/prototype.html",
+            ".aioson/briefings/aioson-audiotext/prototype-manifest.md#core-interactions"
+          ]
+        },
+        {
+          "id": "push-to-talk",
+          "label": "Push-to-talk",
+          "description": "A gravação acontece apenas enquanto a combinação permanece pressionada.",
+          "impact": "É rápida para frases curtas, mas cansa em ideias longas e pode cortar áudio ao soltar a tecla por engano.",
+          "recommended": false,
+          "evidence_refs": [
+            ".aioson/briefings/aioson-audiotext/briefings.md#risks"
+          ]
+        },
+        {
+          "id": "both-v1",
+          "label": "Ambos no V1",
+          "description": "Settings oferece toggle e push-to-talk desde o primeiro release.",
+          "impact": "Cobre preferências distintas, porém amplia estados, documentação, conflitos e testes de hotkey.",
+          "recommended": false,
+          "evidence_refs": [
+            ".aioson/briefings/aioson-audiotext/briefings.md#identified-gaps"
+          ]
+        }
+      ],
+      "selected_option_ids": [
+        "toggle-default"
+      ],
+      "rationale": "",
+      "evidence_refs": [
+        ".aioson/briefings/aioson-audiotext/briefings.md#open-questions"
+      ]
+    },
+    {
+      "id": "F6",
+      "section_id": "proposed-solution",
+      "category": "pending-decision",
+      "severity": "high",
+      "blocking": true,
+      "text": "Reter todo áudio aumenta risco e disco; descartar imediatamente reduz reprocessamento. A política afeta crash recovery, backup, exclusão e expectativa de diário. O protótipo materializa descarte padrão com Keep por item, mas isso ainda não é autoridade do owner.",
+      "recommendation": "",
+      "status": "accepted",
+      "note": "",
+      "question": "Qual política padrão deve governar o áudio original?",
+      "selection_mode": "single",
+      "options": [
+        {
+          "id": "discard-with-keep",
+          "label": "Descartar + Keep",
+          "description": "Após transcrição bem-sucedida, o áudio é removido por padrão; o usuário pode marcar Keep explicitamente por item.",
+          "impact": "Minimiza retenção sensível e crescimento de disco, preservando reprocessamento somente onde houver intenção.",
+          "recommended": true,
+          "evidence_refs": [
+            ".aioson/briefings/aioson-audiotext/prototype.html",
+            ".aioson/briefings/aioson-audiotext/briefings.md#política-recomendada-de-dados"
+          ]
+        },
+        {
+          "id": "temporary-retention",
+          "label": "Reter por prazo",
+          "description": "Áudios permanecem por sete dias antes da limpeza automática; Keep remove a expiração.",
+          "impact": "Facilita retry e reprocessamento, mas exige limpeza confiável, indicador de disco e inclusão explícita em backup/exclusão.",
+          "recommended": false,
+          "evidence_refs": [
+            ".aioson/briefings/aioson-audiotext/expansion-scout.md#missing-management-surfaces"
+          ]
+        },
+        {
+          "id": "always-save-audio",
+          "label": "Salvar com a ideia",
+          "description": "Toda captura preserva o áudio original até a exclusão manual do item.",
+          "impact": "Maximiza reprocessamento e contexto vocal, com maior risco de privacidade, backup pesado e crescimento contínuo.",
+          "recommended": false,
+          "evidence_refs": [
+            ".aioson/briefings/aioson-audiotext/briefings.md#risks"
+          ]
+        }
+      ],
+      "selected_option_ids": [
+        "discard-with-keep"
+      ],
+      "rationale": "",
+      "evidence_refs": [
+        ".aioson/briefings/aioson-audiotext/briefings.md#open-questions"
+      ]
+    },
+    {
+      "id": "F7",
+      "section_id": "identified-gaps",
+      "category": "pending-decision",
+      "severity": "medium",
+      "blocking": true,
+      "text": "A aprovação congelará o protótipo como contrato visual/interacional. O projeto não possui design_skill ou identity selecionados; por isso o artefato foi construído honestamente como intent-first, com direção de caderno técnico claro, trilho do pensamento e estados completos.",
+      "recommendation": "",
+      "status": "accepted",
+      "note": "",
+      "question": "Qual direção visual deve ser congelada junto com o briefing?",
+      "selection_mode": "single",
+      "options": [
+        {
+          "id": "accept-intent-first",
+          "label": "Aceitar direção atual",
+          "description": "Congela o caderno técnico claro, azul para compreensão e coral para voz, mantendo identity e design_skill como none.",
+          "impact": "Permite seguir ao Product agora; tokens finais ainda serão consolidados na implementação sem mudar layout, estados ou comportamento aprovado.",
+          "recommended": true,
+          "evidence_refs": [
+            ".aioson/briefings/aioson-audiotext/prototype.html",
+            ".aioson/briefings/aioson-audiotext/prototype-manifest.md#visual-direction"
+          ]
+        },
+        {
+          "id": "provide-references",
+          "label": "Usar referências visuais",
+          "description": "O owner fornece imagens em references/identity para extrair uma identidade antes de aprovar.",
+          "impact": "Adiciona uma rodada visual, mas vincula paleta, tipografia, material e componentes a referências explícitas.",
+          "recommended": false,
+          "evidence_refs": [
+            ".aioson/docs/briefing/prototype-and-delegation.md"
+          ]
+        },
+        {
+          "id": "select-design-skill",
+          "label": "Escolher design skill",
+          "description": "O owner escolhe primeiro um preset instalado e solicita uma nova passagem do protótipo.",
+          "impact": "Evita uma identidade sem engine declarada, com custo de regenerar e rever o contrato antes da aprovação.",
+          "recommended": false,
+          "evidence_refs": [
+            ".aioson/context/project.context.md",
+            ".aioson/briefings/aioson-audiotext/prototype-manifest.md"
+          ]
+        }
+      ],
+      "selected_option_ids": [
+        "accept-intent-first"
+      ],
+      "rationale": "",
+      "evidence_refs": [
+        ".aioson/briefings/aioson-audiotext/prototype-manifest.md#quality-evidence"
+      ]
+    },
+    {
+      "id": "F8",
+      "section_id": "identified-gaps",
+      "category": "gap",
+      "severity": "high",
+      "blocking": false,
+      "text": "O contexto operacional ainda declara project_type web_app e framework Node, enquanto o pedido confirmado, o manifest standalone e o briefing definem aplicativo desktop com núcleo Rust. Essa divergência pode induzir Product, Planner e Dev a carregar contratos e comandos errados, embora não seja a causa do erro atual de aprovação.",
+      "recommendation": "Antes do planejamento técnico, sincronizar project.context.md para desktop_app/Rust pelo fluxo responsável e preservar play_integration: false. Não aplicar contrato de app AIOSON Play.",
+      "status": "accepted",
+      "note": "Isso eu criei o projeto sem integração com o play, mas acho que está com bug, mas a aplicação é para desktop em RUST",
+      "question": "",
+      "selection_mode": null,
+      "options": [],
+      "selected_option_ids": [],
+      "rationale": "Isso eu criei o projeto sem integração com o play, mas acho que está com bug, mas a aplicação é para desktop em RUST",
+      "evidence_refs": [
+        ".aioson/context/project.context.md",
+        "manifest.json",
+        ".aioson/briefings/aioson-audiotext/briefings.md#núcleo-rust-e-casca-desktop"
+      ]
+    }
+  ],
+  "comments": [],
+  "decisions": [],
+  "blocking_items": []
+}

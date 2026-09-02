@@ -1,0 +1,62 @@
+{
+  "name": "aioson-audiotext",
+  "version": "0.1.0",
+  "description": "Central pessoal de voz e texto para Windows 11, standalone, com nucleo em Rust.",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build:web": "vite build",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests/e2e",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "tauri:dev": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows.ps1 -Task dev",
+    "build:desktop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows.ps1 -Task bundle",
+    "build:dry-run": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows.ps1 -Task bundle -DryRun",
+    "test:rust": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows.ps1 -Task test",
+    "check:rust": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows.ps1 -Task check",
+    "test:e2e:desktop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows.ps1 -Task e2e",
+    "verify:bundle": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-windows-bundle.ps1",
+    "benchmark:windows": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/benchmark-windows.ps1",
+    "tauri:dev:inner": "tauri dev",
+    "build:desktop:inner": "tauri build",
+    "test:rust:inner": "npm run build:web && cargo test --manifest-path src-tauri/Cargo.toml",
+    "check:rust:inner": "npm run build:web && cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings",
+    "test:e2e:desktop:inner": "wdio run wdio.conf.ts"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.0.0",
+    "@tauri-apps/plugin-global-shortcut": "^2.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0",
+    "@testing-library/jest-dom": "^6.5.0",
+    "@testing-library/react": "^16.0.1",
+    "@testing-library/user-event": "^14.5.2",
+    "@types/mocha": "^10.0.8",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.2",
+    "@wdio/cli": "^9.0.0",
+    "@wdio/local-runner": "^9.0.0",
+    "@wdio/mocha-framework": "^9.0.0",
+    "@wdio/spec-reporter": "^9.0.0",
+    "jsdom": "^25.0.1",
+    "tsx": "^4.19.1",
+    "typescript": "^5.6.2",
+    "vite": "^6.0.0",
+    "vitest": "^3.2.7",
+    "webdriverio": "^9.0.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "esbuild@0.21.5": true,
+    "esbuild@0.25.12": true
+  }
+}

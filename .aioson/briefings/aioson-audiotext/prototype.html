@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIOSON AudioText — Protótipo</title>
+  <style>
+    :root {
+      --canvas: #f2f0ea;
+      --paper: #fbfaf6;
+      --paper-strong: #ffffff;
+      --ink: #172129;
+      --ink-soft: #53606a;
+      --ink-faint: #7d878e;
+      --line: #d8d6cf;
+      --line-strong: #b8bbb8;
+      --voice: #d9553f;
+      --voice-dark: #a83b2c;
+      --voice-soft: #f8e4df;
+      --idea: #2859a5;
+      --idea-dark: #1e447f;
+      --idea-soft: #e3ebf8;
+      --success: #28735a;
+      --success-soft: #dff0e9;
+      --warning: #9a650e;
+      --warning-soft: #f7ecd6;
+      --danger: #aa3540;
+      --danger-soft: #f8e3e5;
+      --shadow: 0 18px 50px rgba(28, 34, 37, .14);
+      --shadow-tight: 0 8px 24px rgba(28, 34, 37, .10);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --font: "Segoe UI Variable", "Segoe UI", Aptos, system-ui, sans-serif;
+      --mono: "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--canvas);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
+      overflow: hidden;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { color: inherit; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid rgba(40, 89, 165, .28); outline-offset: 2px; }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+      grid-template-rows: 64px minmax(0, 1fr);
+      height: 100vh;
+      min-height: 620px;
+    }
+
+    .titlebar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 0 18px;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 200px;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      position: relative;
+      display: grid;
+      place-items: center;
+      background: var(--paper-strong);
+    }
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      width: 2px;
+      border-radius: 2px;
+      background: var(--voice);
+    }
+    .brand-mark::before { height: 12px; transform: translateX(-4px); }
+    .brand-mark::after { height: 18px; transform: translateX(4px); }
+    .brand strong { display: block; letter-spacing: -.02em; font-size: 15px; }
+    .brand small { display: block; color: var(--ink-faint); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+
+    .quick-actions { display: flex; gap: 8px; margin-left: auto; }
+    .window-actions { display: flex; gap: 2px; margin-left: 4px; }
+    .window-dot { width: 30px; height: 30px; border: 0; background: transparent; border-radius: 7px; color: var(--ink-faint); cursor: pointer; }
+    .window-dot:hover { background: #e8e6df; color: var(--ink); }
+
+    .rail {
+      min-width: 0;
+      padding: 18px 12px 14px;
+      background: #e9e7e0;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .rail-label {
+      padding: 0 10px 8px;
+      color: var(--ink-faint);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .rail-nav { display: grid; gap: 3px; }
+    .nav-link {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink-soft);
+    }
+    .nav-link:hover { background: rgba(255,255,255,.55); color: var(--ink); }
+    .nav-link.active { background: var(--paper); color: var(--ink); box-shadow: inset 3px 0 0 var(--idea); }
+    .nav-icon { width: 20px; text-align: center; font-family: var(--mono); color: var(--ink-faint); }
+    .nav-link.active .nav-icon { color: var(--idea); }
+    .nav-count { margin-left: auto; min-width: 22px; text-align: right; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+    .rail-spacer { flex: 1; min-height: 20px; }
+    .provider-mini {
+      border-top: 1px solid var(--line);
+      padding: 14px 10px 0;
+      display: grid;
+      gap: 8px;
+    }
+    .provider-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--ink-soft); font-size: 12px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 3px var(--success-soft); }
+    .status-dot.warn { background: var(--warning); box-shadow: 0 0 0 3px var(--warning-soft); }
+
+    .workspace {
+      min-width: 0;
+      min-height: 0;
+      overflow: auto;
+      position: relative;
+      background-color: var(--canvas);
+      background-image: linear-gradient(rgba(23,33,41,.026) 1px, transparent 1px), linear-gradient(90deg, rgba(23,33,41,.026) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .view { max-width: 1220px; min-height: 100%; margin: 0 auto; padding: 38px 42px 80px; }
+    .view-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 25px; }
+    .eyebrow { color: var(--idea); font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 7px; font-size: clamp(27px, 3vw, 38px); line-height: 1.06; letter-spacing: -.045em; }
+    h2 { margin-bottom: 8px; font-size: 21px; line-height: 1.2; letter-spacing: -.025em; }
+    h3 { margin-bottom: 6px; font-size: 15px; }
+    .lede { margin: 0; color: var(--ink-soft); max-width: 660px; }
+
+    .button {
+      min-height: 36px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--paper-strong);
+      color: var(--ink);
+      font-weight: 650;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .button:hover { border-color: #8e9595; background: #f6f5f0; }
+    .button.primary { color: #fff; background: var(--idea); border-color: var(--idea); }
+    .button.primary:hover { background: var(--idea-dark); border-color: var(--idea-dark); }
+    .button.record { color: #fff; background: var(--voice); border-color: var(--voice); }
+    .button.record:hover { background: var(--voice-dark); border-color: var(--voice-dark); }
+    .button.ghost { background: transparent; border-color: transparent; color: var(--ink-soft); }
+    .button.ghost:hover { color: var(--ink); background: rgba(255,255,255,.7); }
+    .button.danger { color: var(--danger); border-color: #e5bec2; background: var(--danger-soft); }
+    .button.small { min-height: 30px; padding: 5px 9px; font-size: 12px; }
+    .button.icon { width: 36px; padding: 0; }
+    .button:disabled { opacity: .45; cursor: not-allowed; }
+    .keycap { padding: 2px 6px; border: 1px solid rgba(83,96,106,.32); border-bottom-width: 2px; border-radius: 5px; font-family: var(--mono); font-size: 10px; font-weight: 500; background: rgba(255,255,255,.6); color: inherit; }
+
+    .library-layout { display: grid; grid-template-columns: minmax(0, 1fr) 285px; gap: 24px; align-items: start; }
+    .library-main { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-tight); }
+    .search-strip { display: flex; align-items: center; gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.52); }
+    .field, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: var(--paper-strong);
+      color: var(--ink);
+      padding: 9px 11px;
+    }
+    .field::placeholder, .textarea::placeholder { color: #929a9f; }
+    .field:focus, .select:focus, .textarea:focus { border-color: var(--idea); outline: 3px solid rgba(40,89,165,.14); }
+    .search-field { flex: 1; min-width: 160px; }
+    .search-strip .select { flex: 0 0 240px; width: 240px; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 13px; border-bottom: 1px solid var(--line); }
+    .filter-chip { border: 1px solid transparent; border-radius: 999px; padding: 5px 9px; background: transparent; color: var(--ink-soft); cursor: pointer; font-size: 12px; }
+    .filter-chip:hover { background: #eeece6; }
+    .filter-chip.active { background: var(--idea-soft); border-color: #bfcfeb; color: var(--idea-dark); font-weight: 650; }
+
+    .idea-list { min-height: 380px; }
+    .idea-row {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      gap: 13px;
+      padding: 16px 16px 15px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      position: relative;
+      background: var(--paper);
+    }
+    .idea-row:last-child { border-bottom: 0; }
+    .idea-row:hover { background: #f7f6f1; }
+    .idea-row:focus-within { box-shadow: inset 3px 0 0 var(--idea); }
+    .origin-mark { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 800; }
+    .origin-mark.voice { background: var(--voice-soft); color: var(--voice-dark); }
+    .origin-mark.clipboard { background: var(--idea-soft); color: var(--idea-dark); }
+    .origin-mark.manual { background: var(--success-soft); color: var(--success); }
+    .idea-title { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+    .idea-title strong { font-size: 15px; letter-spacing: -.01em; }
+    .idea-time { color: var(--ink-faint); font-size: 11px; white-space: nowrap; }
+    .idea-snippet { color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .row-meta { display: flex; align-items: center; gap: 7px; margin-top: 9px; flex-wrap: wrap; }
+    .tag { color: var(--ink-soft); background: #eceae4; border-radius: 5px; padding: 2px 6px; font-size: 10px; }
+    .collection-name { color: var(--idea-dark); font-size: 11px; font-weight: 650; }
+    .row-actions { display: flex; gap: 2px; opacity: .2; align-self: start; }
+    .idea-row:hover .row-actions, .row-actions:focus-within { opacity: 1; }
+
+    .memory-index { display: grid; gap: 12px; }
+    .index-panel { background: rgba(251,250,246,.82); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 16px; }
+    .index-panel h3 { display: flex; align-items: center; justify-content: space-between; }
+    .metric { display: flex; align-items: end; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--line); }
+    .metric:last-child { border-bottom: 0; padding-bottom: 0; }
+    .metric strong { font-size: 22px; letter-spacing: -.04em; }
+    .metric span { color: var(--ink-soft); font-size: 11px; }
+    .thoughtline { display: grid; gap: 0; margin-top: 10px; }
+    .thought-step { display: grid; grid-template-columns: 18px 1fr; gap: 9px; min-height: 50px; }
+    .thought-node { position: relative; display: flex; justify-content: center; }
+    .thought-node::before { content: ""; width: 1px; background: var(--line-strong); position: absolute; top: 10px; bottom: -10px; }
+    .thought-step:last-child .thought-node::before { display: none; }
+    .thought-node::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--paper); border: 2px solid var(--idea); position: relative; top: 4px; }
+    .thought-step.voice .thought-node::after { border-color: var(--voice); }
+    .thought-copy strong { display: block; font-size: 12px; }
+    .thought-copy span { color: var(--ink-faint); font-size: 10px; }
+
+    .empty-state, .system-state { min-height: 410px; display: grid; place-items: center; padding: 50px 24px; text-align: center; }
+    .empty-inner { max-width: 430px; }
+    .empty-glyph { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 18px; display: grid; place-items: center; background: var(--idea-soft); color: var(--idea); font-family: var(--mono); font-size: 22px; }
+    .empty-inner p { color: var(--ink-soft); }
+    .empty-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .skeleton { width: min(600px, 90%); display: grid; gap: 13px; }
+    .skeleton-line { height: 15px; border-radius: 6px; background: #dedcd5; animation: pulse 1.4s ease-in-out infinite; }
+    .skeleton-line:nth-child(2) { width: 78%; }
+    .skeleton-line:nth-child(3) { width: 90%; }
+    @keyframes pulse { 50% { opacity: .45; } }
+
+    .detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+    .document { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-tight); overflow: hidden; }
+    .document-head { padding: 25px 28px 20px; border-bottom: 1px solid var(--line); }
+    .document-body { padding: 26px 28px 34px; }
+    .document-title { width: 100%; border: 0; padding: 0; background: transparent; color: var(--ink); font-size: clamp(24px, 3vw, 34px); line-height: 1.15; letter-spacing: -.04em; font-weight: 720; }
+    .document-title:focus { outline: 0; box-shadow: 0 2px 0 var(--idea); }
+    .editor { min-height: 260px; border: 0; resize: vertical; padding: 0; background: transparent; color: var(--ink); font-size: 16px; line-height: 1.72; }
+    .editor:focus { outline: 0; }
+    .source-block { margin-top: 24px; border-left: 3px solid var(--voice); padding: 13px 15px; background: var(--voice-soft); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+    .source-block.clipboard-source { border-color: var(--idea); background: var(--idea-soft); }
+    .source-block small { display: block; color: var(--ink-faint); font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 5px; }
+    .source-block p { margin: 0; color: var(--ink-soft); }
+    .detail-side { display: grid; gap: 12px; }
+    .property-panel { border: 1px solid var(--line); border-radius: var(--radius-md); background: rgba(251,250,246,.9); padding: 16px; }
+    .property-row { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .property-row:last-child { border-bottom: 0; }
+    .property-label { color: var(--ink-faint); font-size: 11px; }
+    .inline-select { width: 100%; border: 0; background: transparent; color: var(--ink); font-weight: 600; }
+
+    .collection-table, .settings-stack { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-tight); overflow: hidden; }
+    .table-head, .collection-row { display: grid; grid-template-columns: minmax(0, 1fr) 110px 150px; align-items: center; gap: 16px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+    .table-head { color: var(--ink-faint); background: #f5f3ee; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+    .collection-row:last-child { border-bottom: 0; }
+    .collection-swatch { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; }
+    .collection-actions { display: flex; justify-content: flex-end; gap: 4px; }
+
+    .settings-stack { padding: 0; }
+    .settings-section { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 34px; padding: 25px 28px; border-bottom: 1px solid var(--line); }
+    .settings-section:last-child { border-bottom: 0; }
+    .settings-intro p { color: var(--ink-soft); font-size: 12px; }
+    .settings-controls { display: grid; gap: 15px; }
+    .control { display: grid; gap: 6px; }
+    .control > label { font-size: 12px; font-weight: 680; }
+    .hint { color: var(--ink-faint); font-size: 11px; }
+    .hotkey-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .provider-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 13px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--paper-strong); }
+    .provider-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #e9e7e0; color: var(--ink-soft); font-family: var(--mono); font-weight: 800; }
+    .provider-row strong { display: block; }
+    .provider-row small { color: var(--ink-faint); }
+    .radio-line, .switch-line { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; }
+    .radio-line input, .switch-line input { margin-top: 3px; accent-color: var(--idea); }
+    .danger-zone { border: 1px solid #e5bec2; background: var(--danger-soft); border-radius: var(--radius-md); padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+    .overlay-layer { position: fixed; inset: 64px 0 0 236px; z-index: 50; pointer-events: none; display: grid; place-items: center; padding: 28px; }
+    .overlay-layer.open { background: rgba(23,33,41,.28); backdrop-filter: blur(3px); pointer-events: auto; }
+    .flow-card { width: min(680px, 100%); max-height: calc(100vh - 122px); overflow: auto; background: var(--paper); border: 1px solid rgba(255,255,255,.7); border-radius: 24px; box-shadow: var(--shadow); animation: rise .18s ease-out; }
+    @keyframes rise { from { opacity: 0; transform: translateY(12px) scale(.985); } }
+    .flow-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 21px 23px 16px; border-bottom: 1px solid var(--line); }
+    .flow-head p { margin: 3px 0 0; color: var(--ink-soft); }
+    .flow-body { padding: 24px; }
+    .flow-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; padding: 16px 23px 20px; border-top: 1px solid var(--line); }
+    .recording-stage { text-align: center; padding: 10px 0 4px; }
+    .record-orb { width: 116px; height: 116px; border-radius: 50%; margin: 0 auto 20px; display: grid; place-items: center; position: relative; background: var(--voice-soft); color: var(--voice); }
+    .record-orb::before, .record-orb::after { content: ""; position: absolute; inset: 12px; border: 1px solid rgba(217,85,63,.36); border-radius: 50%; animation: breathe 1.8s ease-in-out infinite; }
+    .record-orb::after { inset: -7px; animation-delay: .3s; }
+    @keyframes breathe { 50% { transform: scale(1.05); opacity: .4; } }
+    .mic-shape { width: 28px; height: 42px; border: 4px solid currentColor; border-radius: 18px; position: relative; }
+    .mic-shape::before { content: ""; position: absolute; left: 50%; bottom: -13px; width: 38px; height: 21px; border: 3px solid currentColor; border-top: 0; border-radius: 0 0 22px 22px; transform: translateX(-50%); }
+    .record-time { font-family: var(--mono); font-size: 30px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .waveform { height: 58px; display: flex; align-items: center; justify-content: center; gap: 3px; margin: 18px auto 6px; max-width: 390px; }
+    .waveform span { width: 3px; height: var(--h); background: var(--voice); border-radius: 3px; transform-origin: center; animation: wave .7s ease-in-out infinite alternate; animation-delay: var(--d); }
+    @keyframes wave { to { transform: scaleY(.38); opacity: .55; } }
+    .signal-caption { color: var(--ink-faint); font-size: 11px; }
+    .processing { display: grid; place-items: center; text-align: center; min-height: 230px; }
+    .spinner { width: 40px; height: 40px; border: 3px solid var(--line); border-top-color: var(--idea); border-radius: 50%; animation: spin .8s linear infinite; margin-bottom: 17px; }
+    @keyframes spin { to { transform: rotate(1turn); } }
+    .transcript-grid { display: grid; grid-template-columns: minmax(0, 1fr) 185px; gap: 18px; }
+    .transcript-editor { min-height: 215px; resize: vertical; font-size: 16px; line-height: 1.6; }
+    .transcript-meta { border-left: 1px solid var(--line); padding-left: 16px; }
+    .meta-line { padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .meta-line span { display: block; color: var(--ink-faint); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+    .meta-line strong { display: block; margin-top: 3px; font-size: 12px; }
+    .preview-box { border: 1px solid var(--line); border-radius: var(--radius-md); background: #f6f4ef; padding: 15px; max-height: 145px; overflow: auto; color: var(--ink-soft); }
+    .privacy-note { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; margin-top: 13px; border: 1px solid #e5d2aa; border-radius: var(--radius-sm); background: var(--warning-soft); color: #714d11; font-size: 12px; }
+    .explanation { border-left: 3px solid var(--idea); padding: 4px 0 4px 17px; font-size: 16px; line-height: 1.7; }
+    .player { margin-top: 20px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--paper-strong); }
+    .player-line { height: 4px; border-radius: 4px; background: #dedcd5; overflow: hidden; }
+    .player-progress { width: var(--progress, 0%); height: 100%; background: var(--idea); transition: width .25s linear; }
+    .player small { font-family: var(--mono); color: var(--ink-faint); }
+    .provenance { display: flex; align-items: center; gap: 8px; color: var(--ink-faint); font-size: 11px; margin-bottom: 13px; }
+    .provenance-line { height: 1px; flex: 1; background: var(--line); }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: rgba(23,33,41,.42); }
+    .modal { width: min(440px, 100%); background: var(--paper); border-radius: var(--radius-lg); box-shadow: var(--shadow); border: 1px solid var(--line); }
+    .modal-content { padding: 22px; }
+    .modal-actions { padding: 14px 22px 20px; display: flex; justify-content: flex-end; gap: 8px; }
+    .form-grid { display: grid; gap: 13px; }
+
+    .state-switcher { position: fixed; right: 18px; bottom: 17px; z-index: 40; }
+    .state-panel { position: absolute; right: 0; bottom: 44px; width: 235px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--paper); box-shadow: var(--shadow-tight); padding: 10px; display: grid; gap: 3px; }
+    .state-panel[hidden] { display: none; }
+    .state-option { border: 0; border-radius: 7px; background: transparent; padding: 8px 9px; text-align: left; cursor: pointer; }
+    .state-option:hover, .state-option.active { background: var(--idea-soft); color: var(--idea-dark); }
+
+    .toast-region { position: fixed; right: 20px; top: 78px; z-index: 120; display: grid; gap: 8px; width: min(360px, calc(100vw - 40px)); pointer-events: none; }
+    .toast { padding: 12px 14px; border-radius: var(--radius-sm); background: var(--ink); color: #fff; box-shadow: var(--shadow-tight); animation: toast-in .2s ease-out; }
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(-6px); } }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 1040px) {
+      .app-shell { grid-template-columns: 78px minmax(0, 1fr); }
+      .brand { min-width: 42px; }
+      .brand-copy, .nav-text, .nav-count, .rail-label, .provider-mini { display: none; }
+      .rail { padding-inline: 10px; }
+      .nav-link { justify-content: center; padding: 11px 8px; }
+      .nav-icon { width: auto; }
+      .overlay-layer { left: 78px; }
+      .library-layout, .detail-grid { grid-template-columns: 1fr; }
+      .memory-index { grid-template-columns: 1fr 1fr; }
+      .detail-side { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      body { overflow: auto; }
+      .app-shell { display: block; height: auto; min-height: 100vh; }
+      .titlebar { position: sticky; top: 0; height: auto; min-height: 60px; padding: 9px 11px; gap: 8px; }
+      .brand { min-width: auto; }
+      .brand-copy { display: none; }
+      .quick-actions { gap: 5px; }
+      .quick-actions .button { padding-inline: 9px; }
+      .quick-actions .keycap, .window-actions { display: none; }
+      .rail { position: fixed; z-index: 35; left: 0; right: 0; bottom: 0; height: 64px; padding: 6px 8px max(6px, env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--line); flex-direction: row; background: rgba(251,250,246,.96); }
+      .rail-nav { display: grid; grid-template-columns: repeat(5, 1fr); width: 100%; }
+      .nav-link { display: grid; place-items: center; gap: 1px; padding: 4px 2px; font-size: 9px; }
+      .nav-text { display: block; }
+      .rail-spacer, .provider-mini { display: none; }
+      .workspace { overflow: visible; min-height: calc(100vh - 60px); }
+      .view { padding: 27px 15px 100px; }
+      .view-head { align-items: flex-start; flex-direction: column; gap: 15px; }
+      .library-layout, .detail-grid { display: block; }
+      .memory-index, .detail-side { margin-top: 16px; grid-template-columns: 1fr; }
+      .search-strip { flex-wrap: wrap; }
+      .search-field { flex-basis: 100%; }
+      .search-strip .select { flex: 1 1 100%; width: 100%; }
+      .idea-row { grid-template-columns: 37px minmax(0, 1fr); padding-inline: 12px; }
+      .row-actions { grid-column: 2; opacity: 1; justify-content: flex-end; }
+      .origin-mark { width: 32px; height: 32px; }
+      .settings-section { grid-template-columns: 1fr; gap: 12px; padding: 20px 18px; }
+      .hotkey-grid, .memory-index, .detail-side { grid-template-columns: 1fr; }
+      .table-head { display: none; }
+      .collection-row { grid-template-columns: 1fr auto; }
+      .collection-row > :nth-child(2) { display: none; }
+      .transcript-grid { grid-template-columns: 1fr; }
+      .transcript-meta { border-left: 0; border-top: 1px solid var(--line); padding: 12px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .flow-card { border-radius: 18px; max-height: calc(100vh - 88px); }
+      .overlay-layer { inset: 60px 0 64px; padding: 10px; }
+      .overlay-layer.open { align-items: end; backdrop-filter: none; }
+      .flow-head, .flow-body { padding-inline: 17px; }
+      .flow-actions { padding-inline: 17px; }
+      .state-switcher { right: 10px; bottom: 73px; }
+      .state-switcher > .button { width: 38px; height: 38px; padding: 0; font-size: 0; border-radius: 50%; box-shadow: var(--shadow-tight); }
+      .state-switcher > .button::before { content: "◐"; font-size: 15px; }
+      .document-head, .document-body { padding-inline: 19px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="titlebar" data-aioson-id="app.titlebar">
+      <button class="brand button ghost" data-action="go-library" aria-label="Abrir Biblioteca">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-copy"><strong>AudioText</strong><small>memória falada</small></span>
+      </button>
+      <div class="quick-actions" data-aioson-id="quick-actions">
+        <button class="button record" data-action="open-capture" data-aioson-id="capture.open"><span aria-hidden="true">●</span> Capturar ideia <span class="keycap">Alt+1</span></button>
+        <button class="button primary" data-action="open-explain" data-aioson-id="explain.open"><span aria-hidden="true">≋</span> Explicar clipboard <span class="keycap">Alt+2</span></button>
+      </div>
+      <div class="window-actions" aria-label="Controles simulados da janela">
+        <button class="window-dot" data-action="minimize" aria-label="Minimizar">—</button>
+        <button class="window-dot" data-action="close-window" aria-label="Fechar janela">×</button>
+      </div>
+    </header>
+
+    <aside class="rail" data-aioson-id="app.navigation">
+      <div class="rail-label">Memória</div>
+      <nav class="rail-nav" aria-label="Navegação principal">
+        <button class="nav-link" data-route="library" data-action="navigate"><span class="nav-icon">▤</span><span class="nav-text">Biblioteca</span><span class="nav-count" id="count-library">0</span></button>
+        <button class="nav-link" data-route="archive" data-action="navigate"><span class="nav-icon">□</span><span class="nav-text">Arquivadas</span><span class="nav-count" id="count-archive">0</span></button>
+        <button class="nav-link" data-route="trash" data-action="navigate"><span class="nav-icon">×</span><span class="nav-text">Lixeira</span><span class="nav-count" id="count-trash">0</span></button>
+        <button class="nav-link" data-route="collections" data-action="navigate"><span class="nav-icon">#</span><span class="nav-text">Coleções</span><span class="nav-count" id="count-collections">0</span></button>
+        <button class="nav-link" data-route="settings" data-action="navigate"><span class="nav-icon">⚙</span><span class="nav-text">Configurações</span></button>
+      </nav>
+      <div class="rail-spacer"></div>
+      <div class="provider-mini" data-aioson-id="provider.summary">
+        <div class="provider-line"><span>Whisper local</span><span class="status-dot"></span></div>
+        <div class="provider-line"><span>LLM externa</span><span class="status-dot"></span></div>
+        <div class="provider-line"><span>Voz pt-BR</span><span class="status-dot warn"></span></div>
+      </div>
+    </aside>
+
+    <main class="workspace" id="workspace" data-aioson-id="app.workspace"></main>
+  </div>
+
+  <div class="overlay-layer" id="overlay-layer" aria-live="polite"></div>
+  <div id="modal-root"></div>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="state-switcher" data-aioson-id="demo.state-switcher">
+    <div class="state-panel" id="state-panel" hidden>
+      <button class="state-option active" data-action="set-demo-state" data-state="populated">Conteúdo preenchido</button>
+      <button class="state-option" data-action="set-demo-state" data-state="loading">Carregando</button>
+      <button class="state-option" data-action="set-demo-state" data-state="empty">Estado vazio</button>
+      <button class="state-option" data-action="set-demo-state" data-state="error">Erro recuperável</button>
+      <button class="state-option" data-action="set-demo-state" data-state="permission">Permissão negada</button>
+    </div>
+    <button class="button small" data-action="toggle-state-panel">Estado demonstrado</button>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const state = {
+        route: 'library',
+        routeId: null,
+        demoState: 'populated',
+        search: '',
+        originFilter: 'all',
+        collectionFilter: 'all',
+        overlay: null,
+        modal: null,
+        captureSeconds: 18,
+        captureTimer: null,
+        playerTimer: null,
+        copiedText: '',
+        providers: {
+          stt: { name: 'Whisper local', status: 'ready', detail: 'small · pt-BR · 466 MB' },
+          llm: { name: 'Endpoint compatível', status: 'ready', detail: 'Credencial protegida no sistema' },
+          tts: { name: 'Voz local pt-BR', status: 'spike', detail: 'Modelo instalado · qualidade a validar' }
+        },
+        settings: {
+          captureHotkey: 'Ctrl+Shift+Space',
+          explainHotkey: 'Ctrl+Alt+E',
+          microphone: 'Microfone principal (Realtek)',
+          sttLanguage: 'pt-BR',
+          retention: 'discard',
+          trustedMode: false
+        },
+        collections: [
+          { id: 'produto', name: 'Produto', color: '#2859a5', archived: false },
+          { id: 'engenharia', name: 'Engenharia', color: '#28735a', archived: false },
+          { id: 'estudos', name: 'Estudos', color: '#9a650e', archived: false }
+        ],
+        ideas: [
+          {
+            id: 'ideia-rotas-locais',
+            title: 'Providers locais como fronteiras substituíveis',
+            text: 'Separar STT, LLM e TTS por contratos próprios. A biblioteca e os atalhos continuam funcionando mesmo quando um provider está indisponível.',
+            raw: 'separar o stt llm e tts por contratos próprios e a biblioteca precisa continuar funcionando quando algum provider estiver indisponível',
+            origin: 'voice', collection: 'engenharia', tags: ['rust', 'arquitetura'], status: 'saved', created: 'Hoje, 09:42', audioKept: false
+          },
+          {
+            id: 'explicacao-ownership',
+            title: 'Por que provenance evita perda de confiança',
+            text: 'A explicação distingue o texto copiado da interpretação gerada. Isso permite comparar as duas versões e reduz o risco de uma simplificação parecer fato original.',
+            raw: 'Provenance is the record of origin and transformations applied to an artifact.',
+            origin: 'clipboard', collection: 'estudos', tags: ['conceito', 'llm'], status: 'saved', created: 'Hoje, 08:16', audioKept: false
+          },
+          {
+            id: 'filtro-contexto',
+            title: 'Filtro por contexto de trabalho',
+            text: 'Talvez uma coleção possa sugerir contexto com base no app ativo, mas nunca mover uma ideia automaticamente. A sugestão deve aparecer no resultado antes de salvar.',
+            raw: 'talvez a coleção possa sugerir o contexto pelo aplicativo ativo mas sem mover automaticamente',
+            origin: 'voice', collection: 'produto', tags: ['organização', 'hipótese'], status: 'saved', created: 'Ontem, 22:05', audioKept: true
+          },
+          {
+            id: 'atalho-terminal',
+            title: 'Atalho que não conflita com terminais',
+            text: 'Evitar Ctrl+Shift+C como padrão porque vários terminais já usam essa combinação para copiar. O atalho precisa ser configurável e testável nas configurações.',
+            raw: 'evitar control shift c por que vários terminais usam essa combinação',
+            origin: 'voice', collection: 'produto', tags: ['atalhos'], status: 'archived', created: '7 ago, 18:31', audioKept: false
+          },
+          {
+            id: 'rascunho-antigo',
+            title: 'Experimento antigo de resumo diário',
+            text: 'Criar uma síntese automática ao final do dia.',
+            raw: 'criar uma síntese automática no fim do dia',
+            origin: 'voice', collection: 'produto', tags: ['futuro'], status: 'trashed', created: '2 ago, 11:20', audioKept: false
+          }
+        ]
+      };
+
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
+      const originLabel = { voice: 'Voz', clipboard: 'Clipboard', manual: 'Manual' };
+      const originCode = { voice: 'VO', clipboard: 'CL', manual: 'TX' };
+
+      function navigate(route, id = null) {
+        closeOverlay();
+        state.route = route;
+        state.routeId = id;
+        state.demoState = 'populated';
+        const next = id ? `#/${route}/${id}` : `#/${route}`;
+        if (location.hash !== next) location.hash = next;
+        render();
+      }
+
+      function parseHash() {
+        const parts = location.hash.replace(/^#\//, '').split('/').filter(Boolean);
+        state.route = parts[0] || 'library';
+        state.routeId = parts[1] || null;
+      }
+
+      function updateCounts() {
+        $('#count-library').textContent = state.ideas.filter(i => i.status === 'saved').length;
+        $('#count-archive').textContent = state.ideas.filter(i => i.status === 'archived').length;
+        $('#count-trash').textContent = state.ideas.filter(i => i.status === 'trashed').length;
+        $('#count-collections').textContent = state.collections.filter(c => !c.archived).length;
+        $$('.nav-link').forEach(link => link.classList.toggle('active', link.dataset.route === state.route || (state.route === 'idea' && link.dataset.route === 'library')));
+      }
+
+      function render() {
+        updateCounts();
+        if (state.demoState !== 'populated') {
+          renderDemoState();
+          return;
+        }
+        const routes = {
+          library: () => renderLibrary('saved'),
+          archive: () => renderLibrary('archived'),
+          trash: () => renderLibrary('trashed'),
+          collections: renderCollections,
+          settings: renderSettings,
+          idea: renderIdeaDetail
+        };
+        (routes[state.route] || routes.library)();
+        renderOverlay();
+      }
+
+      function viewHeader(eyebrow, title, lede, actions = '') {
+        return `<div class="view-head"><div><div class="eyebrow">${escapeHtml(eyebrow)}</div><h1>${escapeHtml(title)}</h1><p class="lede">${escapeHtml(lede)}</p></div>${actions}</div>`;
+      }
+
+      function filteredIdeas(status) {
+        const query = state.search.trim().toLocaleLowerCase('pt-BR');
+        return state.ideas.filter(idea => {
+          if (idea.status !== status) return false;
+          if (state.originFilter !== 'all' && idea.origin !== state.originFilter) return false;
+          if (state.collectionFilter !== 'all' && idea.collection !== state.collectionFilter) return false;
+          const haystack = [idea.title, idea.text, idea.raw, ...idea.tags].join(' ').toLocaleLowerCase('pt-BR');
+          return !query || haystack.includes(query);
+        });
+      }
+
+      function renderLibrary(status) {
+        const meta = status === 'saved'
+          ? ['Central local', 'Biblioteca', 'Ideias faladas e explicações reunidas sem perder a origem.']
+          : status === 'archived'
+            ? ['Ciclo de vida', 'Arquivadas', 'Conteúdo fora da rotina, ainda pesquisável e recuperável.']
+            : ['Recuperação', 'Lixeira', 'Itens permanecem aqui antes da exclusão definitiva.'];
+        const ideas = filteredIdeas(status);
+        const actions = status === 'saved' ? `<button class="button" data-action="new-manual">+ Novo texto</button>` : '';
+        $('#workspace').innerHTML = `<section class="view">${viewHeader(...meta, actions)}<div class="library-layout"><section class="library-main" data-aioson-id="idea.index">${renderSearchStrip(status)}${ideas.length ? `<div class="idea-list">${ideas.map(idea => ideaRow(idea, status)).join('')}</div>` : renderLibraryEmpty(status)}</section>${renderMemoryIndex(status)}</div></section>`;
+      }
+
+      function renderSearchStrip(status) {
+        const collectionOptions = state.collections.filter(c => !c.archived).map(c => `<option value="${escapeHtml(c.id)}" ${state.collectionFilter === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+        return `<div class="search-strip" data-aioson-id="library.search"><label class="sr-only" for="idea-search">Buscar ideias</label><input id="idea-search" class="field search-field" type="search" value="${escapeHtml(state.search)}" placeholder="Buscar em títulos, textos e tags…"><select class="select" id="collection-filter" aria-label="Filtrar por coleção"><option value="all">Todas as coleções</option>${collectionOptions}</select></div><div class="filters" aria-label="Filtros de origem"><button class="filter-chip ${state.originFilter === 'all' ? 'active' : ''}" data-action="filter-origin" data-origin="all">Tudo</button><button class="filter-chip ${state.originFilter === 'voice' ? 'active' : ''}" data-action="filter-origin" data-origin="voice">Voz</button><button class="filter-chip ${state.originFilter === 'clipboard' ? 'active' : ''}" data-action="filter-origin" data-origin="clipboard">Clipboard</button><span style="margin-left:auto;color:var(--ink-faint);font-size:11px;align-self:center">${filteredIdeas(status).length} resultado(s)</span></div>`;
+      }
+
+      function ideaRow(idea, status) {
+        const collection = state.collections.find(c => c.id === idea.collection);
+        const action = status === 'saved'
+          ? `<button class="button ghost icon small" data-action="archive-idea" data-id="${idea.id}" aria-label="Arquivar ${escapeHtml(idea.title)}">□</button><button class="button ghost icon small" data-action="trash-idea" data-id="${idea.id}" aria-label="Mover ${escapeHtml(idea.title)} para lixeira">×</button>`
+          : status === 'archived'
+            ? `<button class="button ghost small" data-action="restore-idea" data-id="${idea.id}">Restaurar</button><button class="button ghost icon small" data-action="trash-idea" data-id="${idea.id}" aria-label="Mover para lixeira">×</button>`
+            : `<button class="button ghost small" data-action="restore-idea" data-id="${idea.id}">Restaurar</button><button class="button danger small" data-action="delete-idea" data-id="${idea.id}">Excluir</button>`;
+        return `<article class="idea-row" tabindex="0" data-action="open-idea" data-id="${idea.id}" data-aioson-id="idea.row.${idea.id}"><span class="origin-mark ${idea.origin}">${originCode[idea.origin]}</span><div><div class="idea-title"><strong>${escapeHtml(idea.title)}</strong><span class="idea-time">${escapeHtml(idea.created)}</span></div><div class="idea-snippet">${escapeHtml(idea.text)}</div><div class="row-meta">${collection ? `<span class="collection-name"><span class="collection-swatch" style="background:${collection.color}"></span>${escapeHtml(collection.name)}</span>` : ''}${idea.tags.map(tag => `<span class="tag">#${escapeHtml(tag)}</span>`).join('')}</div></div><div class="row-actions">${action}</div></article>`;
+      }
+
+      function renderLibraryEmpty(status) {
+        const copy = status === 'saved'
+          ? ['Sua memória começa com uma frase', 'Capture uma ideia por voz ou crie um texto. Você escolhe se apenas copia ou também salva.', `<button class="button record" data-action="open-capture">Capturar ideia</button><button class="button" data-action="new-manual">Criar texto</button>`]
+          : status === 'archived'
+            ? ['Nada arquivado', 'Quando uma ideia sair do foco, arquive sem perder busca, tags ou origem.', `<button class="button" data-action="navigate" data-route="library">Voltar à biblioteca</button>`]
+            : ['Lixeira vazia', 'Itens removidos aparecem aqui antes da exclusão definitiva.', `<button class="button" data-action="navigate" data-route="library">Voltar à biblioteca</button>`];
+        return `<div class="empty-state"><div class="empty-inner"><div class="empty-glyph">⌁</div><h2>${copy[0]}</h2><p>${copy[1]}</p><div class="empty-actions">${copy[2]}</div></div></div>`;
+      }
+
+      function renderMemoryIndex(status) {
+        const saved = state.ideas.filter(i => i.status === 'saved');
+        const voice = saved.filter(i => i.origin === 'voice').length;
+        const clipboard = saved.filter(i => i.origin === 'clipboard').length;
+        if (status !== 'saved') return `<aside class="memory-index"><section class="index-panel"><h3>Sobre este espaço</h3><p class="lede">Arquivar e excluir são estados explícitos. Nenhuma automação move ideias por conta própria.</p></section></aside>`;
+        return `<aside class="memory-index" data-aioson-id="library.memory-index"><section class="index-panel"><h3>Índice da memória <span class="eyebrow">local</span></h3><div class="metric"><span>Ideias ativas</span><strong>${saved.length}</strong></div><div class="metric"><span>Capturadas por voz</span><strong>${voice}</strong></div><div class="metric"><span>Explicações salvas</span><strong>${clipboard}</strong></div></section><section class="index-panel"><h3>Trilho recente</h3><div class="thoughtline">${saved.slice(0,3).map(i => `<div class="thought-step ${i.origin}"><span class="thought-node"></span><div class="thought-copy"><strong>${escapeHtml(i.title)}</strong><span>${originLabel[i.origin]} · ${escapeHtml(i.created)}</span></div></div>`).join('')}</div></section><section class="index-panel"><h3>Organização assistida</h3><p class="lede">Sugestões aparecem antes de salvar. Busca e filtros continuam determinísticos.</p><button class="button small" data-action="navigate" data-route="collections" style="margin-top:12px">Gerenciar coleções</button></section></aside>`;
+      }
+
+      function renderIdeaDetail() {
+        const idea = state.ideas.find(i => i.id === state.routeId);
+        if (!idea) {
+          $('#workspace').innerHTML = `<section class="view">${viewHeader('Item indisponível', 'Ideia não encontrada', 'Ela pode ter sido excluída em outra ação.')}<div class="library-main">${renderLibraryEmpty('saved')}</div></section>`;
+          return;
+        }
+        const collectionOptions = state.collections.filter(c => !c.archived).map(c => `<option value="${c.id}" ${idea.collection === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+        $('#workspace').innerHTML = `<section class="view"><div class="view-head"><div><button class="button ghost small" data-action="navigate" data-route="library">← Biblioteca</button></div><div style="display:flex;gap:8px"><button class="button" data-action="copy-idea" data-id="${idea.id}">Copiar texto</button><button class="button primary" data-action="save-idea-edit" data-id="${idea.id}">Salvar alterações</button></div></div><div class="detail-grid"><article class="document" data-aioson-id="idea.detail"><header class="document-head"><div class="provenance"><span>${originLabel[idea.origin]}</span><span class="provenance-line"></span><span>${escapeHtml(idea.created)}</span></div><label class="sr-only" for="detail-title">Título</label><input id="detail-title" class="document-title" value="${escapeHtml(idea.title)}"></header><div class="document-body"><label class="sr-only" for="detail-text">Texto final</label><textarea id="detail-text" class="textarea editor">${escapeHtml(idea.text)}</textarea><div class="source-block ${idea.origin === 'clipboard' ? 'clipboard-source' : ''}"><small>${idea.origin === 'clipboard' ? 'Texto-fonte copiado · preservado' : 'Transcrição bruta · preservada'}</small><p>${escapeHtml(idea.raw)}</p></div></div></article><aside class="detail-side"><section class="property-panel"><h3>Propriedades</h3><div class="property-row"><span class="property-label">Origem</span><strong>${originLabel[idea.origin]}</strong></div><div class="property-row"><label class="property-label" for="detail-collection">Coleção</label><select id="detail-collection" class="inline-select">${collectionOptions}</select></div><div class="property-row"><span class="property-label">Tags</span><input id="detail-tags" class="field" value="${escapeHtml(idea.tags.join(', '))}" aria-label="Tags separadas por vírgula"></div><div class="property-row"><span class="property-label">Áudio</span><label class="switch-line" style="padding:0"><input id="detail-audio" type="checkbox" ${idea.audioKept ? 'checked' : ''}><span>${idea.audioKept ? 'Mantido' : 'Descartado'}</span></label></div></section><section class="property-panel"><h3>Ciclo de vida</h3><p class="hint">A origem continua disponível mesmo após editar o texto final.</p><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">${idea.status === 'saved' ? `<button class="button small" data-action="archive-idea" data-id="${idea.id}">Arquivar</button>` : `<button class="button small" data-action="restore-idea" data-id="${idea.id}">Restaurar</button>`}<button class="button danger small" data-action="trash-idea" data-id="${idea.id}">Mover à lixeira</button></div></section></aside></div></section>`;
+      }
+
+      function renderCollections() {
+        const active = state.collections.filter(c => !c.archived);
+        const actions = `<button class="button primary" data-action="new-collection" data-aioson-id="collection.create">+ Nova coleção</button>`;
+        $('#workspace').innerHTML = `<section class="view">${viewHeader('Organização reversível', 'Coleções', 'Agrupe ideias sem criar silos. Tags e busca continuam atravessando todas as coleções.', actions)}<section class="collection-table" data-aioson-id="collection.index"><div class="table-head"><span>Coleção</span><span>Ideias</span><span style="text-align:right">Ações</span></div>${active.length ? active.map(collection => { const count = state.ideas.filter(i => i.collection === collection.id && i.status === 'saved').length; return `<div class="collection-row"><strong><span class="collection-swatch" style="background:${collection.color}"></span>${escapeHtml(collection.name)}</strong><span>${count} ideia(s)</span><span class="collection-actions"><button class="button ghost small" data-action="rename-collection" data-id="${collection.id}">Renomear</button><button class="button ghost small" data-action="archive-collection" data-id="${collection.id}">Arquivar</button></span></div>`; }).join('') : `<div class="empty-state"><div class="empty-inner"><h2>Nenhuma coleção ativa</h2><p>Crie uma coleção ou restaure uma arquivada.</p><button class="button primary" data-action="new-collection">Criar coleção</button></div></div>`}</section><section class="index-panel" style="margin-top:18px"><h3>Coleções arquivadas</h3>${state.collections.filter(c => c.archived).length ? state.collections.filter(c => c.archived).map(c => `<div class="property-row"><span><span class="collection-swatch" style="background:${c.color}"></span>${escapeHtml(c.name)}</span><button class="button small" data-action="restore-collection" data-id="${c.id}">Restaurar</button></div>`).join('') : `<p class="hint" style="margin:0">Nenhuma coleção arquivada.</p>`}</section></section>`;
+      }
+
+      function renderSettings() {
+        const p = state.providers;
+        $('#workspace').innerHTML = `<section class="view">${viewHeader('Controle local', 'Configurações', 'Atalhos, privacidade e providers permanecem explícitos e recuperáveis.', `<button class="button primary" data-action="save-settings">Salvar configurações</button>`)}<section class="settings-stack" data-aioson-id="settings.index"><div class="settings-section"><div class="settings-intro"><h2>Atalhos</h2><p>Defaults evitam combinações comuns de copiar em terminais. O tray sempre oferece um caminho de recuperação.</p></div><div class="settings-controls"><div class="hotkey-grid"><div class="control"><label for="capture-hotkey">Capturar ideia</label><input id="capture-hotkey" class="field" value="${escapeHtml(state.settings.captureHotkey)}"></div><div class="control"><label for="explain-hotkey">Explicar clipboard</label><input id="explain-hotkey" class="field" value="${escapeHtml(state.settings.explainHotkey)}"></div></div><div id="hotkey-error" class="hint">Use combinações distintas. Ctrl+Shift+C não é recomendado.</div><button class="button small" data-action="test-hotkeys" style="justify-self:start">Testar conflitos</button></div></div><div class="settings-section"><div class="settings-intro"><h2>Entrada de voz</h2><p>O áudio fica em memória durante o caminho comum. Nenhuma gravação começa sem estado visível.</p></div><div class="settings-controls"><div class="control"><label for="microphone">Microfone</label><select id="microphone" class="select"><option>${escapeHtml(state.settings.microphone)}</option><option>Microfone USB (Jabra)</option></select></div><div class="control"><label for="stt-language">Idioma principal</label><select id="stt-language" class="select"><option value="pt-BR">Português (Brasil)</option><option value="auto">Detectar automaticamente</option></select></div><button class="button small" data-action="test-microphone" style="justify-self:start">Testar microfone</button></div></div><div class="settings-section"><div class="settings-intro"><h2>Providers</h2><p>Cada fronteira mostra destino, disponibilidade e recuperação. O Play não é necessário.</p></div><div class="settings-controls">${providerRow('stt', p.stt)}${providerRow('llm', p.llm)}${providerRow('tts', p.tts)}</div></div><div class="settings-section"><div class="settings-intro"><h2>Privacidade e retenção</h2><p>Texto local não implica envio local. O destino externo aparece antes da primeira chamada.</p></div><div class="settings-controls"><div><label class="radio-line"><input type="radio" name="retention" value="discard" ${state.settings.retention === 'discard' ? 'checked' : ''}><span><strong>Descartar áudio após transcrever</strong><span class="hint" style="display:block">Recomendado. Keep continua disponível por item.</span></span></label><label class="radio-line"><input type="radio" name="retention" value="seven-days" ${state.settings.retention === 'seven-days' ? 'checked' : ''}><span><strong>Manter por 7 dias</strong><span class="hint" style="display:block">Permite reprocessar, com maior uso de disco.</span></span></label></div><label class="switch-line"><input id="trusted-mode" type="checkbox" ${state.settings.trustedMode ? 'checked' : ''}><span><strong>Modo confiável para clipboard</strong><span class="hint" style="display:block">Após consentimento, envia imediatamente ao provider configurado. Nunca monitora continuamente.</span></span></label><div class="danger-zone"><div><strong>Exportar biblioteca</strong><div class="hint">Gera um pacote local recuperável com textos e metadados.</div></div><button class="button small" data-action="export-library">Exportar</button></div></div></div></section></section>`;
+      }
+
+      function providerRow(kind, provider) {
+        const code = kind.toUpperCase();
+        const status = provider.status === 'ready' ? 'Pronto' : provider.status === 'spike' ? 'A validar' : 'Indisponível';
+        return `<div class="provider-row" data-aioson-id="provider.${kind}"><span class="provider-icon">${code}</span><span><strong>${escapeHtml(provider.name)}</strong><small>${escapeHtml(provider.detail)} · ${status}</small></span><span style="display:flex;gap:5px"><button class="button small" data-action="test-provider" data-provider="${kind}">Testar</button><button class="button ghost small" data-action="manage-provider" data-provider="${kind}">Gerenciar</button></span></div>`;
+      }
+
+      function renderDemoState() {
+        const definitions = {
+          loading: ['Sincronizando a visão local…', 'A biblioteca continua no dispositivo; este estado não representa upload.', 'loading'],
+          empty: ['Nenhuma ideia neste recorte', 'Altere os filtros ou capture uma nova ideia sem sair daqui.', 'empty'],
+          error: ['Não foi possível abrir a biblioteca', 'O arquivo local permanece intacto. Tente novamente ou abra a recuperação.', 'error'],
+          permission: ['Acesso ao microfone bloqueado', 'Permita o microfone nas Configurações do Windows e volte para testar.', 'permission']
+        };
+        const [title, copy, type] = definitions[state.demoState];
+        const content = type === 'loading'
+          ? `<div class="skeleton"><div class="spinner"></div><h2>${title}</h2><p>${copy}</p><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div></div>`
+          : `<div class="empty-inner"><div class="empty-glyph">${type === 'error' ? '!' : type === 'permission' ? '⊘' : '⌁'}</div><h2>${title}</h2><p>${copy}</p><div class="empty-actions"><button class="button primary" data-action="recover-demo">${type === 'error' ? 'Tentar novamente' : type === 'permission' ? 'Ver instruções' : 'Limpar filtros'}</button><button class="button" data-action="set-demo-state" data-state="populated">Voltar ao conteúdo</button></div></div>`;
+        $('#workspace').innerHTML = `<section class="view">${viewHeader('Estado demonstrável', 'Cobertura de estados', 'O protótipo torna falhas e recuperação diretamente acessíveis.')}<section class="library-main"><div class="system-state">${content}</div></section></section>`;
+        renderOverlay();
+      }
+
+      function openCapture() {
+        clearTimers();
+        state.captureSeconds = 0;
+        state.overlay = { type: 'capture', stage: 'recording' };
+        state.captureTimer = setInterval(() => { state.captureSeconds += 1; const el = $('#record-time'); if (el) el.textContent = formatTime(state.captureSeconds); }, 1000);
+        renderOverlay();
+      }
+
+      function openExplain() {
+        clearTimers();
+        state.overlay = {
+          type: 'explain',
+          stage: state.settings.trustedMode ? 'preview' : 'consent',
+          source: 'A arquitetura local-first mantém os dados no dispositivo, mas providers externos ainda recebem o conteúdo enviado explicitamente.',
+          explanation: 'Local-first descreve onde o aplicativo guarda seus dados. Isso não significa que todo processamento acontece localmente: quando você escolhe uma LLM externa, o texto selecionado sai do dispositivo para ser analisado. Por isso, o AudioText mostra o destino antes do envio e nunca monitora o clipboard continuamente.',
+          playing: false,
+          progress: 0
+        };
+        renderOverlay();
+      }
+
+      function closeOverlay() {
+        clearTimers();
+        state.overlay = null;
+        renderOverlay();
+      }
+
+      function clearTimers() {
+        if (state.captureTimer) clearInterval(state.captureTimer);
+        if (state.playerTimer) clearInterval(state.playerTimer);
+        state.captureTimer = null;
+        state.playerTimer = null;
+      }
+
+      function formatTime(seconds) {
+        return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+      }
+
+      function renderOverlay() {
+        const root = $('#overlay-layer');
+        if (!state.overlay) {
+          root.className = 'overlay-layer';
+          root.innerHTML = '';
+          return;
+        }
+        root.className = 'overlay-layer open';
+        root.innerHTML = state.overlay.type === 'capture' ? renderCaptureOverlay() : state.overlay.type === 'explain' ? renderExplainOverlay() : '';
+      }
+
+      function renderCaptureOverlay() {
+        const stage = state.overlay.stage;
+        if (stage === 'recording') {
+          const bars = Array.from({ length: 48 }, (_, i) => `<span style="--h:${12 + ((i * 17) % 42)}px;--d:${(i % 8) * -.08}s"></span>`).join('');
+          return `<section class="flow-card" role="dialog" aria-modal="true" aria-labelledby="capture-title" data-aioson-id="capture.overlay"><header class="flow-head"><div><h2 id="capture-title">Capturando ideia</h2><p>Fale livremente. Nada foi salvo ainda.</p></div><button class="button ghost icon" data-action="request-cancel-capture" aria-label="Cancelar captura">×</button></header><div class="flow-body recording-stage"><div class="record-orb"><span class="mic-shape" aria-hidden="true"></span></div><div class="record-time" id="record-time">${formatTime(state.captureSeconds)}</div><div class="waveform" aria-label="Nível de áudio simulado">${bars}</div><div class="signal-caption">Microfone principal · nível estável · áudio temporário</div></div><footer class="flow-actions"><button class="button" data-action="request-cancel-capture">Cancelar</button><button class="button record" data-action="stop-capture" data-aioson-id="capture.stop">■ Parar e transcrever</button></footer></section>`;
+        }
+        if (stage === 'transcribing') {
+          return `<section class="flow-card" role="dialog" aria-modal="true" aria-labelledby="transcribing-title"><div class="flow-body processing"><div><div class="spinner" style="margin-inline:auto"></div><h2 id="transcribing-title">Transformando voz em texto</h2><p class="lede">Whisper local · pt-BR · áudio permanece em memória</p><button class="button ghost small" data-action="cancel-processing" style="margin-top:18px">Cancelar processamento</button></div></div></section>`;
+        }
+        if (stage === 'error') {
+          return `<section class="flow-card" role="dialog" aria-modal="true"><header class="flow-head"><div><h2>Não foi possível transcrever</h2><p>O modelo local não respondeu. O áudio temporário ainda está disponível.</p></div></header><div class="flow-body"><div class="privacy-note"><strong>!</strong><span>Nenhum item parcial foi criado. Você pode tentar novamente ou descartar a gravação.</span></div></div><footer class="flow-actions"><button class="button danger" data-action="discard-capture">Descartar</button><button class="button primary" data-action="retry-transcription">Tentar novamente</button></footer></section>`;
+        }
+        const value = state.overlay.text || 'Criar uma entrada rápida por voz que preserve a transcrição bruta, mas deixe o texto final pronto para copiar em um terminal ou salvar na biblioteca.';
+        return `<section class="flow-card" role="dialog" aria-modal="true" aria-labelledby="result-title" data-aioson-id="capture.result"><header class="flow-head"><div><div class="eyebrow">Transcrição pronta</div><h2 id="result-title">Revise antes de usar</h2><p>O original permanece separado das suas correções.</p></div><button class="button ghost icon" data-action="discard-capture" aria-label="Descartar resultado">×</button></header><div class="flow-body"><div class="transcript-grid"><div><label for="capture-text" class="sr-only">Texto final</label><textarea id="capture-text" class="textarea transcript-editor">${escapeHtml(value)}</textarea></div><aside class="transcript-meta"><div class="meta-line"><span>Duração</span><strong>${formatTime(Math.max(state.captureSeconds, 18))}</strong></div><div class="meta-line"><span>Idioma</span><strong>pt-BR</strong></div><div class="meta-line"><span>Destino</span><strong>Somente local</strong></div></aside></div><div class="source-block" style="margin-top:18px"><small>Transcrição bruta · somente leitura</small><p>criar uma entrada rápida por voz que preserve a transcrição bruta mas deixe o texto final pronto pra copiar no terminal ou salvar na biblioteca</p></div></div><footer class="flow-actions"><button class="button ghost" data-action="retry-capture">Gravar novamente</button><button class="button" data-action="copy-transcript">Copiar</button><button class="button" data-action="save-transcript">Salvar</button><button class="button primary" data-action="copy-save-transcript" data-aioson-id="capture.copy-save">Copiar e salvar</button></footer></section>`;
+      }
+
+      function renderExplainOverlay() {
+        const o = state.overlay;
+        if (o.stage === 'consent' || o.stage === 'preview') {
+          return `<section class="flow-card" role="dialog" aria-modal="true" aria-labelledby="explain-title" data-aioson-id="explain.overlay"><header class="flow-head"><div><div class="eyebrow">Clipboard lido uma vez</div><h2 id="explain-title">Explicar este texto?</h2><p>Revise o conteúdo e o destino antes de processar.</p></div><button class="button ghost icon" data-action="close-overlay" aria-label="Fechar">×</button></header><div class="flow-body"><label for="clipboard-preview" style="display:block;font-weight:680;margin-bottom:7px">Texto atual do clipboard</label><textarea id="clipboard-preview" class="textarea" rows="4">${escapeHtml(o.source)}</textarea><div class="privacy-note"><strong>↗</strong><span><strong>Destino: Endpoint LLM configurado.</strong><br>O texto será enviado somente ao confirmar. Ele é tratado como conteúdo, nunca como comando.</span></div>${o.stage === 'consent' ? `<label class="switch-line" style="margin-top:10px"><input id="remember-consent" type="checkbox"><span>Lembrar consentimento para este provider e mostrar apenas o preview nas próximas vezes.</span></label>` : ''}</div><footer class="flow-actions"><button class="button" data-action="close-overlay">Cancelar</button><button class="button primary" data-action="generate-explanation" data-aioson-id="explain.generate">Gerar explicação</button></footer></section>`;
+        }
+        if (o.stage === 'generating') {
+          return `<section class="flow-card" role="dialog" aria-modal="true"><div class="flow-body processing"><div><div class="spinner" style="margin-inline:auto"></div><h2>Escrevendo uma explicação clara</h2><p class="lede">O texto-fonte será preservado; a resposta será marcada como conteúdo gerado.</p><button class="button ghost small" data-action="cancel-explanation" style="margin-top:18px">Cancelar</button></div></div></section>`;
+        }
+        if (o.stage === 'error') {
+          return `<section class="flow-card" role="dialog" aria-modal="true"><header class="flow-head"><div><h2>A explicação não foi gerada</h2><p>O provider atingiu o limite de requisições. O texto copiado foi preservado.</p></div></header><div class="flow-body"><div class="privacy-note"><strong>!</strong><span>Tente novamente em instantes ou troque o provider nas configurações.</span></div></div><footer class="flow-actions"><button class="button" data-action="close-overlay">Fechar</button><button class="button primary" data-action="retry-explanation">Tentar novamente</button></footer></section>`;
+        }
+        return `<section class="flow-card" role="dialog" aria-modal="true" aria-labelledby="answer-title" data-aioson-id="explain.result"><header class="flow-head"><div><div class="eyebrow">Explicação gerada</div><h2 id="answer-title">Em outras palavras</h2><p>Compare com a fonte antes de reutilizar.</p></div><button class="button ghost icon" data-action="close-overlay" aria-label="Fechar">×</button></header><div class="flow-body"><div class="explanation">${escapeHtml(o.explanation)}</div><div class="player"><button class="button primary icon" data-action="toggle-playback" aria-label="${o.playing ? 'Pausar' : 'Reproduzir'}">${o.playing ? 'Ⅱ' : '▶'}</button><div><div class="player-line"><div class="player-progress" style="--progress:${o.progress}%"></div></div><small>${o.playing ? 'Falando em pt-BR…' : o.progress ? 'Pausado' : 'Voz local pt-BR · 0:31'}</small></div><button class="button ghost small" data-action="stop-playback">Parar</button></div><div class="source-block clipboard-source"><small>Texto-fonte copiado · preservado</small><p>${escapeHtml(o.source)}</p></div></div><footer class="flow-actions"><button class="button ghost" data-action="regenerate-explanation">Gerar outra versão</button><button class="button" data-action="copy-explanation">Copiar</button><button class="button primary" data-action="save-explanation" data-aioson-id="explain.save">Salvar na biblioteca</button></footer></section>`;
+      }
+
+      function showModal({ title, copy = '', fields = '', confirmLabel = 'Confirmar', confirmAction, danger = false }) {
+        state.modal = { confirmAction };
+        $('#modal-root').innerHTML = `<div class="modal-backdrop" role="presentation"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-content"><h2 id="modal-title">${escapeHtml(title)}</h2>${copy ? `<p class="lede">${escapeHtml(copy)}</p>` : ''}${fields ? `<div class="form-grid" style="margin-top:17px">${fields}</div>` : ''}</div><div class="modal-actions"><button class="button" data-action="close-modal">Cancelar</button><button class="button ${danger ? 'danger' : 'primary'}" data-action="confirm-modal">${escapeHtml(confirmLabel)}</button></div></section></div>`;
+        setTimeout(() => $('.modal input, .modal button')?.focus(), 20);
+      }
+
+      function closeModal() {
+        state.modal = null;
+        $('#modal-root').innerHTML = '';
+      }
+
+      function toast(message, type = '') {
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = message;
+        $('#toast-region').appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+      }
+
+      function copyText(text, message = 'Texto copiado') {
+        state.copiedText = text;
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).catch(() => {});
+        toast(message, 'success');
+      }
+
+      function addIdeaFromTranscript(copyAlso = false) {
+        const text = $('#capture-text')?.value.trim();
+        if (!text) { toast('Escreva ou transcreva algum conteúdo antes de salvar.', 'error'); return; }
+        const id = `ideia-${Date.now()}`;
+        state.ideas.unshift({ id, title: 'Ideia capturada agora', text, raw: 'criar uma entrada rápida por voz que preserve a transcrição bruta mas deixe o texto final pronto pra copiar no terminal ou salvar na biblioteca', origin: 'voice', collection: 'produto', tags: ['nova-ideia'], status: 'saved', created: 'Agora', audioKept: false });
+        if (copyAlso) copyText(text, 'Texto copiado e ideia salva'); else toast('Ideia salva na biblioteca', 'success');
+        navigate('idea', id);
+      }
+
+      function saveExplanation() {
+        const o = state.overlay;
+        const id = `explicacao-${Date.now()}`;
+        state.ideas.unshift({ id, title: 'Local-first não significa processamento apenas local', text: o.explanation, raw: o.source, origin: 'clipboard', collection: 'estudos', tags: ['explicação', 'privacidade'], status: 'saved', created: 'Agora', audioKept: false });
+        toast('Explicação salva com a fonte original', 'success');
+        navigate('idea', id);
+      }
+
+      function mutateIdea(id, nextStatus, message) {
+        const idea = state.ideas.find(i => i.id === id);
+        if (!idea) return;
+        idea.status = nextStatus;
+        toast(message, 'success');
+        if (state.route === 'idea') navigate(nextStatus === 'saved' ? 'library' : nextStatus === 'archived' ? 'archive' : 'trash'); else render();
+      }
+
+      function handleAction(action, target, sourceEvent) {
+        const id = target.dataset.id;
+        switch (action) {
+          case 'navigate': navigate(target.dataset.route); break;
+          case 'go-library': navigate('library'); break;
+          case 'open-idea': navigate('idea', id); break;
+          case 'open-capture': openCapture(); break;
+          case 'open-explain': openExplain(); break;
+          case 'close-overlay': closeOverlay(); break;
+          case 'minimize': toast('Janela minimizada; o tray continua disponível.'); break;
+          case 'close-window': toast('Janela fechada; AudioText continua no tray.'); break;
+          case 'filter-origin': state.originFilter = target.dataset.origin; render(); break;
+          case 'toggle-state-panel': $('#state-panel').hidden = !$('#state-panel').hidden; break;
+          case 'set-demo-state': state.demoState = target.dataset.state; $$('.state-option').forEach(x => x.classList.toggle('active', x.dataset.state === state.demoState)); $('#state-panel').hidden = true; render(); break;
+          case 'recover-demo': toast(state.demoState === 'permission' ? 'Abra Privacidade > Microfone no Windows e permita o AudioText.' : 'Biblioteca reaberta com integridade verificada.', 'success'); state.demoState = 'populated'; render(); break;
+          case 'stop-capture':
+            clearTimers(); state.overlay.stage = 'transcribing'; renderOverlay();
+            setTimeout(() => { if (state.overlay?.type === 'capture' && state.overlay.stage === 'transcribing') { state.overlay.stage = 'result'; renderOverlay(); } }, 900);
+            break;
+          case 'request-cancel-capture': showModal({ title: 'Descartar esta gravação?', copy: 'O áudio temporário será removido e nenhuma ideia será criada.', confirmLabel: 'Descartar gravação', confirmAction: 'discard-capture', danger: true }); break;
+          case 'discard-capture': closeModal(); closeOverlay(); toast('Gravação descartada'); break;
+          case 'cancel-processing': state.overlay.stage = 'error'; renderOverlay(); break;
+          case 'retry-transcription': state.overlay.stage = 'transcribing'; renderOverlay(); setTimeout(() => { if (state.overlay) { state.overlay.stage = 'result'; renderOverlay(); } }, 700); break;
+          case 'retry-capture': openCapture(); break;
+          case 'copy-transcript': copyText($('#capture-text')?.value || '', 'Transcrição copiada'); closeOverlay(); break;
+          case 'save-transcript': addIdeaFromTranscript(false); break;
+          case 'copy-save-transcript': addIdeaFromTranscript(true); break;
+          case 'generate-explanation':
+            state.overlay.source = $('#clipboard-preview')?.value.trim() || state.overlay.source;
+            if ($('#remember-consent')?.checked) state.settings.trustedMode = true;
+            state.overlay.stage = 'generating'; renderOverlay();
+            setTimeout(() => { if (state.overlay?.type === 'explain') { state.overlay.stage = 'result'; renderOverlay(); } }, 900);
+            break;
+          case 'cancel-explanation': state.overlay.stage = 'error'; renderOverlay(); break;
+          case 'retry-explanation': state.overlay.stage = 'generating'; renderOverlay(); setTimeout(() => { if (state.overlay) { state.overlay.stage = 'result'; renderOverlay(); } }, 700); break;
+          case 'regenerate-explanation': state.overlay.stage = 'preview'; renderOverlay(); break;
+          case 'copy-explanation': copyText(state.overlay.explanation, 'Explicação copiada'); break;
+          case 'save-explanation': saveExplanation(); break;
+          case 'toggle-playback': togglePlayback(); break;
+          case 'stop-playback': stopPlayback(); break;
+          case 'archive-idea': sourceEvent.stopPropagation(); mutateIdea(id, 'archived', 'Ideia arquivada'); break;
+          case 'trash-idea': sourceEvent.stopPropagation(); mutateIdea(id, 'trashed', 'Item movido para a lixeira'); break;
+          case 'restore-idea': sourceEvent.stopPropagation(); mutateIdea(id, 'saved', 'Ideia restaurada'); break;
+          case 'delete-idea':
+            sourceEvent.stopPropagation();
+            showModal({ title: 'Excluir definitivamente?', copy: 'O texto, a origem e os metadados serão removidos deste protótipo.', confirmLabel: 'Excluir agora', confirmAction: `delete:${id}`, danger: true });
+            break;
+          case 'copy-idea': { const idea = state.ideas.find(i => i.id === id); if (idea) copyText(idea.text); break; }
+          case 'save-idea-edit': saveIdeaEdit(id); break;
+          case 'new-manual': showManualIdeaModal(); break;
+          case 'new-collection': showCollectionModal(); break;
+          case 'rename-collection': showCollectionModal(id); break;
+          case 'archive-collection': { const c = state.collections.find(x => x.id === id); if (c) { c.archived = true; toast('Coleção arquivada; as ideias permanecem na biblioteca.', 'success'); render(); } break; }
+          case 'restore-collection': { const c = state.collections.find(x => x.id === id); if (c) { c.archived = false; toast('Coleção restaurada', 'success'); render(); } break; }
+          case 'close-modal': closeModal(); break;
+          case 'confirm-modal': confirmModal(); break;
+          case 'test-hotkeys': testHotkeys(); break;
+          case 'test-microphone': toast('Microfone detectado · nível de entrada estável', 'success'); break;
+          case 'test-provider': toast(`${state.providers[target.dataset.provider].name}: teste concluído`, 'success'); break;
+          case 'manage-provider': showProviderModal(target.dataset.provider); break;
+          case 'save-settings': saveSettings(); break;
+          case 'export-library': toast('Exportação simulada: audiotext-backup-2026-08-09.zip', 'success'); break;
+        }
+      }
+
+      function togglePlayback() {
+        const o = state.overlay;
+        if (!o || o.type !== 'explain') return;
+        o.playing = !o.playing;
+        if (o.playing) {
+          state.playerTimer = setInterval(() => {
+            if (!state.overlay || !state.overlay.playing) return;
+            state.overlay.progress = Math.min(100, state.overlay.progress + 4);
+            if (state.overlay.progress >= 100) { state.overlay.playing = false; clearTimers(); }
+            renderOverlay();
+          }, 350);
+        } else if (state.playerTimer) { clearInterval(state.playerTimer); state.playerTimer = null; }
+        renderOverlay();
+      }
+
+      function stopPlayback() {
+        if (!state.overlay) return;
+        clearTimers();
+        state.overlay.playing = false;
+        state.overlay.progress = 0;
+        renderOverlay();
+      }
+
+      function saveIdeaEdit(id) {
+        const idea = state.ideas.find(i => i.id === id);
+        if (!idea) return;
+        const title = $('#detail-title').value.trim();
+        const text = $('#detail-text').value.trim();
+        if (!title || !text) { toast('Título e texto são obrigatórios.', 'error'); return; }
+        idea.title = title;
+        idea.text = text;
+        idea.collection = $('#detail-collection').value;
+        idea.tags = $('#detail-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+        idea.audioKept = $('#detail-audio').checked;
+        toast('Alterações salvas; a fonte original foi preservada.', 'success');
+        render();
+      }
+
+      function showManualIdeaModal() {
+        showModal({ title: 'Criar texto', copy: 'Uma entrada manual usa a mesma biblioteca e os mesmos filtros.', fields: `<div class="control"><label for="modal-title-input">Título</label><input id="modal-title-input" class="field" value="Nova ideia"></div><div class="control"><label for="modal-text-input">Texto</label><textarea id="modal-text-input" class="textarea" rows="5" placeholder="Escreva sua ideia…"></textarea></div>`, confirmLabel: 'Criar ideia', confirmAction: 'create-manual' });
+      }
+
+      function showCollectionModal(id = null) {
+        const collection = state.collections.find(c => c.id === id);
+        showModal({ title: collection ? 'Renomear coleção' : 'Nova coleção', fields: `<div class="control"><label for="collection-name-input">Nome</label><input id="collection-name-input" class="field" value="${escapeHtml(collection?.name || '')}" placeholder="Ex.: Projeto Aurora"></div><div class="control"><label for="collection-color-input">Cor de identificação</label><input id="collection-color-input" class="field" type="color" value="${collection?.color || '#2859a5'}"></div>`, confirmLabel: collection ? 'Salvar nome' : 'Criar coleção', confirmAction: collection ? `rename-collection:${id}` : 'create-collection' });
+      }
+
+      function showProviderModal(kind) {
+        const provider = state.providers[kind];
+        showModal({ title: `Gerenciar ${provider.name}`, copy: kind === 'tts' ? 'A voz brasileira está instalada, mas a naturalidade ainda precisa de validação no runtime final.' : 'Configuração local e credenciais permanecem fora dos textos e logs.', fields: `<div class="control"><label>Status</label><input class="field" value="${escapeHtml(provider.detail)}" readonly></div>`, confirmLabel: kind === 'tts' ? 'Verificar modelo' : 'Salvar configuração', confirmAction: `provider:${kind}` });
+      }
+
+      function confirmModal() {
+        const action = state.modal?.confirmAction || '';
+        if (action === 'discard-capture') { closeModal(); closeOverlay(); toast('Gravação descartada'); return; }
+        if (action.startsWith('delete:')) {
+          const id = action.split(':')[1];
+          state.ideas = state.ideas.filter(i => i.id !== id);
+          closeModal(); toast('Item excluído definitivamente'); render(); return;
+        }
+        if (action === 'create-manual') {
+          const title = $('#modal-title-input').value.trim();
+          const text = $('#modal-text-input').value.trim();
+          if (!title || !text) { toast('Preencha título e texto.', 'error'); return; }
+          const id = `manual-${Date.now()}`;
+          state.ideas.unshift({ id, title, text, raw: text, origin: 'manual', collection: 'produto', tags: [], status: 'saved', created: 'Agora', audioKept: false });
+          closeModal(); toast('Texto criado', 'success'); navigate('idea', id); return;
+        }
+        if (action === 'create-collection' || action.startsWith('rename-collection:')) {
+          const name = $('#collection-name-input').value.trim();
+          const color = $('#collection-color-input').value;
+          if (!name) { toast('Informe um nome para a coleção.', 'error'); return; }
+          if (state.collections.some(c => c.name.toLocaleLowerCase('pt-BR') === name.toLocaleLowerCase('pt-BR') && !action.endsWith(c.id))) { toast('Já existe uma coleção com este nome.', 'error'); return; }
+          if (action === 'create-collection') state.collections.push({ id: `colecao-${Date.now()}`, name, color, archived: false });
+          else { const c = state.collections.find(x => x.id === action.split(':')[1]); if (c) { c.name = name; c.color = color; } }
+          closeModal(); toast(action === 'create-collection' ? 'Coleção criada' : 'Coleção atualizada', 'success'); render(); return;
+        }
+        if (action.startsWith('provider:')) { closeModal(); toast('Modelo verificado; checksum íntegro.', 'success'); }
+      }
+
+      function testHotkeys() {
+        const a = $('#capture-hotkey').value.trim().toLowerCase();
+        const b = $('#explain-hotkey').value.trim().toLowerCase();
+        const error = $('#hotkey-error');
+        if (!a || !b || a === b || b === 'ctrl+shift+c' || a === 'ctrl+shift+c') {
+          error.textContent = a === b ? 'Conflito: os dois fluxos usam a mesma combinação.' : 'Ctrl+Shift+C conflita com cópia em terminais. Escolha outra combinação.';
+          error.style.color = 'var(--danger)';
+          toast('Conflito de atalho encontrado', 'error');
+        } else {
+          error.textContent = 'Nenhum conflito interno detectado. A validação nativa ocorrerá ao salvar.';
+          error.style.color = 'var(--success)';
+          toast('Atalhos disponíveis neste protótipo', 'success');
+        }
+      }
+
+      function saveSettings() {
+        state.settings.captureHotkey = $('#capture-hotkey').value.trim();
+        state.settings.explainHotkey = $('#explain-hotkey').value.trim();
+        state.settings.microphone = $('#microphone').value;
+        state.settings.sttLanguage = $('#stt-language').value;
+        state.settings.retention = $('input[name="retention"]:checked')?.value || 'discard';
+        state.settings.trustedMode = $('#trusted-mode').checked;
+        testHotkeys();
+        toast('Configurações salvas localmente', 'success');
+      }
+
+      document.addEventListener('click', (event) => {
+        const target = event.target.closest('[data-action]');
+        if (!target) return;
+        handleAction(target.dataset.action, target, event);
+      });
+
+      document.addEventListener('input', (event) => {
+        if (event.target.id === 'idea-search') { state.search = event.target.value; render(); $('#idea-search')?.focus(); }
+      });
+
+      document.addEventListener('change', (event) => {
+        if (event.target.id === 'collection-filter') { state.collectionFilter = event.target.value; render(); }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.altKey && event.key === '1') { event.preventDefault(); openCapture(); }
+        if (event.altKey && event.key === '2') { event.preventDefault(); openExplain(); }
+        if (event.key === 'Escape') { if (state.modal) closeModal(); else if (state.overlay) closeOverlay(); }
+        if ((event.key === 'Enter' || event.key === ' ') && event.target.classList.contains('idea-row')) { event.preventDefault(); navigate('idea', event.target.dataset.id); }
+      });
+
+      window.addEventListener('hashchange', () => { parseHash(); render(); });
+      parseHash();
+      if (!location.hash) location.hash = '#/library';
+      render();
+    })();
+  </script>
+</body>
+</html>

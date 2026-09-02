@@ -1,0 +1,79 @@
+{
+  "schema_version": "review-report/v1",
+  "packet_id": "sha256:0c2517a3c240dfa5cf5098852d4749bd01a37c044f70ec820da6f3a9ef64865d",
+  "feature_slug": "aioson-audiotext",
+  "agent": "briefing-refiner",
+  "profile": "framing",
+  "review_mode": "independent_review",
+  "artifact": {
+    "path": ".aioson/briefings/aioson-audiotext/briefings.md",
+    "sha256": "0de7545aeec79e9059fde7981f0efc807dd02c587fa15107ab0b9613bbd651f2"
+  },
+  "passes_completed": 2,
+  "review_status": "pass",
+  "summary": "Os dois passes confirmam um framing coerente e pronto para aprovação: problema, usuário, menor recorte, falhas, evolução e critérios de falsificação estão explícitos; as 13 promessas são únicas; as sete fontes continuam íntegras; e F1 a F8 possuem autoridade aplicada válida. Não resta decisão de produto para o refiner. A sincronização do contexto operacional para desktop_app e Rust permanece uma ação de setup já autorizada, obrigatória antes do planejamento técnico.",
+  "findings": [
+    {
+      "id": "REVIEW-REFINER-POST-001",
+      "lens": "scope",
+      "status": "resolved",
+      "severity": "info",
+      "description": "As escolhas que antes mantinham o recorte aberto foram encerradas pelo owner e incorporadas ao briefing. Biblioteca local, Windows 11, estratégia híbrida local-first, consentimento do clipboard, gravação toggle, descarte com Keep e direção visual intent-first agora formam um V1 coerente.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/briefings.md",
+          "detail": "Context, Proposed solution, Identified gaps e Open questions registram as decisões encerradas e separam pesquisas técnicas downstream de escolhas do owner."
+        },
+        {
+          "type": "decision",
+          "path": ".aioson/briefings/aioson-audiotext/refinement-report.md",
+          "detail": "O relatório está applied, binding, sem blocking items e referencia o arquivo exato da rodada 1."
+        },
+        {
+          "type": "command",
+          "command": "Get-FileHash -Algorithm SHA256 para cada linha da Source Inventory",
+          "status": "passed",
+          "detail": "As sete fontes existem e seus hashes atuais coincidem com os fingerprints do briefing; PROM-001 a PROM-013 aparecem uma vez cada."
+        }
+      ],
+      "impact": "Product pode derivar capacidades e critérios sem reabrir board, plataforma, providers, consentimento, gesto de gravação, retenção ou identidade visual.",
+      "recommendation": "Product deve mapear F1 a F8 e PROM-001 a PROM-013, preservando as pesquisas de modelo, latência, distribuição e atalhos como trabalho downstream verificável.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "product",
+      "residual_risk": "Textos descritivos anteriores ainda podem mencionar alternativas como contexto histórico; a autoridade aplicada e a seção de decisões encerradas determinam o recorte vinculante."
+    },
+    {
+      "id": "REVIEW-REFINER-POST-002",
+      "lens": "ownership",
+      "status": "deferred",
+      "severity": "warning",
+      "description": "O arquivo de contexto operacional ainda declara web_app e Node, embora o owner tenha confirmado aplicativo desktop standalone em Rust e o briefing registre isso como defeito de setup.",
+      "evidence": [
+        {
+          "type": "artifact",
+          "path": ".aioson/context/project.context.md",
+          "detail": "O frontmatter atual ainda contém project_type web_app, framework Node e framework_installed false."
+        },
+        {
+          "type": "decision",
+          "path": ".aioson/briefings/aioson-audiotext/refinement-report.md",
+          "detail": "F8 foi aceita como recomendação legada vinculante: sincronizar desktop_app e Rust pelo fluxo responsável, preservar play_integration false e não aplicar o contrato Play."
+        },
+        {
+          "type": "artifact",
+          "path": ".aioson/briefings/aioson-audiotext/briefings.md",
+          "detail": "A correção está explícita em Context, Núcleo Rust e casca desktop, Identified gaps e Open questions, portanto não resta escolha de produto."
+        }
+      ],
+      "impact": "Se a sincronização não ocorrer antes do planejamento técnico, agentes downstream podem selecionar regras, comandos e runtime incorretos.",
+      "recommendation": "Executar a correção objetiva pelo fluxo responsável antes do planejamento técnico, mantendo manifest.json standalone e sem integração Play.",
+      "alternatives": [],
+      "confidence": "high",
+      "owner": "setup",
+      "residual_risk": "Até a atualização física do contexto, o roteamento automático permanece suscetível ao valor stale, embora a decisão do owner já esteja registrada e vinculante."
+    }
+  ],
+  "completed_at": "2026-08-09T04:59:16.5708367Z"
+}

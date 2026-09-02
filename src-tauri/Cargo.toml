@@ -1,0 +1,99 @@
+[package]
+name = "aioson-audiotext"
+version = "0.1.0"
+description = "Central pessoal de voz e texto para Windows 11"
+edition = "2021"
+rust-version = "1.82"
+publish = false
+
+[lib]
+# Tauri 2 builds the app as a library so integration tests under tests/ can
+# drive the same domain code the desktop binary runs.
+name = "aioson_audiotext_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-clipboard-manager = "2"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time", "process", "fs", "io-util"] }
+sqlx = { version = "0.8", default-features = false, features = [
+  "runtime-tokio",
+  "sqlite",
+  # `migrate` ships the runtime; `macros` is what exports `sqlx::migrate!`.
+  # Without both, the embedded migrations do not resolve at all.
+  "macros",
+  "migrate",
+  "chrono",
+  "uuid",
+] }
+
+# API keys live in the Windows Credential Manager, never in settings.json,
+# never in SQLite and never in a backup package. No default store is enabled:
+# the platform backend is chosen explicitly.
+keyring = { version = "3", default-features = false, features = ["windows-native"] }
+
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+sha2 = "0.10"
+hex = "0.4"
+
+# Model/sidecar acquisition. rustls keeps the TLS stack explicit and the same
+# client is reused by the LLM adapter in a later phase.
+reqwest = { version = "0.12", default-features = false, features = [
+  "rustls-tls",
+  "stream",
+] }
+futures-util = "0.3"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+# Audio capture and WAV materialisation for the STT sidecar.
+cpal = "0.15"
+hound = "3.5"
+
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[target.'cfg(windows)'.dependencies]
+# The insertion action needs the native foreground-window, UI Automation,
+# integrity-token and SendInput contracts. Kept target-specific because the V1
+# is Windows-only and no frontend capability is exposed.
+windows = { version = "0.61.3", features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_System_Com",
+  "Win32_System_Ole",
+  "Win32_System_Threading",
+  "Win32_UI_Accessibility",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+tempfile = "3"
+# `net` and `io-util` are for the adversarial provider in tests/llm_boundary.rs:
+# a hand-written HTTP server on loopback, so the redirect/size/status policy is
+# proven against the real client instead of a mock of it.
+tokio = { version = "1", features = [
+  "macros",
+  "rt-multi-thread",
+  "time",
+  "net",
+  "io-util",
+  "sync",
+] }
+
+[features]
+# Default Tauri feature set. Nothing here enables the shell plugin: the
+# frontend never gets process execution or direct filesystem access.
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
