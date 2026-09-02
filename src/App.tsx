@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppShell, type ShellRoute } from './components/AppShell'
 import { SystemFeedback, type Notice, type NoticeTone } from './components/SystemFeedback'
 import { CaptureOverlay } from './features/capture/CaptureOverlay'
@@ -112,6 +112,17 @@ export default function App() {
   const listStatus = ROUTE_STATUS[route] ?? null
 
   /**
+   * Ticket of the most recent list read. Typing in the search field changes the
+   * filter on every keystroke and each change starts a read, so several are in
+   * flight at once and they do not necessarily come back in the order they were
+   * sent — a slower query for "ide" can land after the quicker one for "ideia"
+   * and leave the list showing a term the user has already finished typing.
+   * Only the newest ticket may write, which makes the last read the one on
+   * screen regardless of what the others do.
+   */
+  const listTicket = useRef(0)
+
+  /**
    * Reads one lifecycle state. The failure lands in `listError` rather than only
    * in a toast: a list that could not be read must keep offering a retry after
    * the notice is gone (AC-AAT-library-04).
@@ -119,9 +130,11 @@ export default function App() {
   const refreshLibrary = useCallback(
     async (status: IdeaStatus | null, current: IdeaFilter) => {
       if (status === null) return
+      const ticket = ++listTicket.current
       setListLoading(true)
       try {
         const next = await bridge.searchIdeas({ ...current, status })
+        if (ticket !== listTicket.current) return
         setIdeas(next)
         setListError(null)
         // The rail badge counts the library itself, not whatever slice is on
@@ -130,13 +143,15 @@ export default function App() {
         // narrowing one.
         if (status === 'active' && !isFiltered(current)) setLibraryCount(next.length)
       } catch (error) {
+        if (ticket !== listTicket.current) return
         const message =
           error instanceof BridgeError ? error.message : 'Não foi possível ler esta lista.'
         setIdeas([])
         setListError(message)
         notify(message, 'error')
       } finally {
-        setListLoading(false)
+        // A superseded read must not clear the spinner the newer one raised.
+        if (ticket === listTicket.current) setListLoading(false)
       }
     },
     [notify],

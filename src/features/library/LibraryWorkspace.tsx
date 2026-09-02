@@ -110,18 +110,24 @@ export function LibraryWorkspace({
 
       <div className="library-layout">
         <div className="library-main">
-          <label className="search-field">
-            <span className="sr-only">Buscar em {copy.heading.toLowerCase()}</span>
-            <input
-              type="search"
-              className="input"
-              value={search}
-              maxLength={LIMITS.searchMaxChars}
-              placeholder="Buscar por título, texto, fonte ou tag"
-              onChange={(event) => onFilterChange({ ...filter, search: event.target.value })}
-              data-testid="library-search"
-            />
-          </label>
+          {/* `.library-main` is a card with `overflow: hidden` and no padding of
+              its own: every direct child brings its own gutter. The search field
+              is `flex: 1`, so it needs the strip the stylesheet already defines
+              rather than sitting bare against the card border. */}
+          <div className="search-strip">
+            <label className="search-field">
+              <span className="sr-only">Buscar em {copy.heading.toLowerCase()}</span>
+              <input
+                type="search"
+                className="input"
+                value={search}
+                maxLength={LIMITS.searchMaxChars}
+                placeholder="Buscar por título, texto, fonte ou tag"
+                onChange={(event) => onFilterChange({ ...filter, search: event.target.value })}
+                data-testid="library-search"
+              />
+            </label>
+          </div>
 
           <LibraryFilters filter={filter} facets={facets} onChange={onFilterChange} />
 
