@@ -22,7 +22,7 @@
         "resizable": true,
         "center": true,
         "visible": true,
-        "decorations": true,
+        "decorations": false,
         "theme": "Light"
       }
     ],

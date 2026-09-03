@@ -54,7 +54,7 @@ export function LibraryFilters({ filter, facets, onChange }: LibraryFiltersProps
 
   return (
     <div className="filter-bar" data-testid="library-filters">
-      <fieldset className="filter-group">
+      <fieldset className="filter-group filter-origin">
         <legend className="field-label">Origem</legend>
         <div className="chip-row">
           {ORIGIN_FILTERS.map((origin) => {
@@ -114,36 +114,49 @@ export function LibraryFilters({ filter, facets, onChange }: LibraryFiltersProps
         </select>
       </label>
 
-      <label className="field filter-group">
-        <span className="field-label">De</span>
-        <input
-          type="date"
-          className="input"
-          value={filter.from ?? ''}
-          onChange={(event) =>
-            onChange({ ...filter, from: event.target.value === '' ? null : event.target.value })
-          }
-          data-testid="filter-from"
-        />
-      </label>
-
-      <label className="field filter-group">
-        <span className="field-label">Até</span>
-        <input
-          type="date"
-          className="input"
-          value={filter.to ?? ''}
-          onChange={(event) =>
-            onChange({ ...filter, to: event.target.value === '' ? null : event.target.value })
-          }
-          data-testid="filter-to"
-        />
-      </label>
+      {/* One period, not two filters. Carried as two independent groups these
+          two dates were the fifth control in a bar that fits four, so `Até`
+          wrapped alone and left the rest of its line empty. Under one label,
+          side by side, they cost one group and read as the range they were. */}
+      <div
+        className="field filter-group filter-period"
+        role="group"
+        aria-labelledby="filter-period-label"
+      >
+        <span className="field-label" id="filter-period-label">
+          Período
+        </span>
+        <div className="period-row">
+          <input
+            type="date"
+            className="input"
+            aria-label="Início do período"
+            value={filter.from ?? ''}
+            onChange={(event) =>
+              onChange({ ...filter, from: event.target.value === '' ? null : event.target.value })
+            }
+            data-testid="filter-from"
+          />
+          <span className="period-sep" aria-hidden="true">
+            –
+          </span>
+          <input
+            type="date"
+            className="input"
+            aria-label="Fim do período"
+            value={filter.to ?? ''}
+            onChange={(event) =>
+              onChange({ ...filter, to: event.target.value === '' ? null : event.target.value })
+            }
+            data-testid="filter-to"
+          />
+        </div>
+      </div>
 
       {active ? (
         <button
           type="button"
-          className="button"
+          className="button filter-clear"
           onClick={() =>
             onChange({
               ...filter,

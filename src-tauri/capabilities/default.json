@@ -1,13 +1,18 @@
 {
   "$schema": "../gen/schemas/windows-schema.json",
   "identifier": "default",
-  "description": "Minimal surface for the main window. The frontend sends typed intents and renders projections; it never receives filesystem, shell, clipboard or secret capabilities directly.",
+  "description": "Minimal surface for the main window. The frontend sends typed intents and renders projections; it never receives filesystem, shell, clipboard or secret capabilities directly. The window draws its own titlebar, so it also holds the frame gestures the native one used to own — and nothing wider.",
   "windows": ["main"],
   "permissions": [
     "core:default",
     "core:event:allow-listen",
     "core:event:allow-unlisten",
     "core:window:allow-set-focus",
-    "core:window:allow-is-visible"
+    "core:window:allow-is-visible",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-is-maximized",
+    "core:window:allow-close"
   ]
 }

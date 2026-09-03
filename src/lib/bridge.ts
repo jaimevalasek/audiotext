@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import type {
   AppSettings,
   AppSnapshot,
@@ -350,4 +351,39 @@ export function onNotice(handler: (message: string) => void): Promise<UnlistenFn
  */
 export function onExitRequested(handler: () => void): Promise<UnlistenFn> {
   return listen('app://exit-requested', () => handler())
+}
+
+/**
+ * The frame, now that the window draws its own.
+ *
+ * Separate from `bridge` because these are not intents the coordinator knows
+ * about: they are the three things the native titlebar used to do, and they go
+ * to the same place the native buttons went. Kept here rather than in the
+ * component so the one door rule still holds — nothing outside this module
+ * reaches for a Tauri handle.
+ */
+export const windowChrome = {
+  minimize: () => getCurrentWindow().minimize(),
+
+  toggleMaximize: () => getCurrentWindow().toggleMaximize(),
+
+  /**
+   * Deliberately `close()` and not `hide()`.
+   *
+   * Rust intercepts `CloseRequested`, prevents it and hides to the tray
+   * (`desktop::attach_window_behaviour`). Going through the same event keeps
+   * this button and the accelerator on one path, instead of a second definition
+   * of what closing means that would drift the first time that rule changes.
+   */
+  close: () => getCurrentWindow().close(),
+
+  isMaximized: () => getCurrentWindow().isMaximized(),
+
+  /**
+   * Win+Up, a drag to the top edge and the snap gestures all maximise without
+   * touching the button, so the glyph is reconciled from the window rather than
+   * assumed from the last click.
+   */
+  onResized: (handler: () => void): Promise<UnlistenFn> =>
+    getCurrentWindow().onResized(() => handler()),
 }

@@ -93,6 +93,29 @@ describe('LibraryFilters (AC-AAT-organize-01)', () => {
     expect(onChange).toHaveBeenCalledWith(EMPTY_FILTER)
   })
 
+  // The two dates were separate groups until the bar could not fit five, and
+  // one of them wrapped to a line of its own. Merged, they must still be two
+  // addressable fields writing into the same filter, and each must still say
+  // which end of the range it is when the shared label is the only text.
+  it('carries the period as one group of two independently named dates', async () => {
+    const onChange = vi.fn()
+    const user = userEvent.setup()
+    filters({ onChange })
+
+    const period = screen.getByRole('group', { name: 'Período' })
+    expect(period).toContainElement(screen.getByTestId('filter-from'))
+    expect(period).toContainElement(screen.getByTestId('filter-to'))
+
+    expect(screen.getByTestId('filter-from')).toHaveAccessibleName('Início do período')
+    expect(screen.getByTestId('filter-to')).toHaveAccessibleName('Fim do período')
+
+    await user.type(screen.getByTestId('filter-from'), '2026-08-01')
+    expect(onChange).toHaveBeenLastCalledWith({ ...EMPTY_FILTER, from: '2026-08-01' })
+
+    await user.type(screen.getByTestId('filter-to'), '2026-08-31')
+    expect(onChange).toHaveBeenLastCalledWith({ ...EMPTY_FILTER, to: '2026-08-31' })
+  })
+
   // An archived collection is still a place ideas are filed, so it stays
   // selectable — labelled, not hidden (AC-AAT-organize-02).
   it('keeps an archived collection selectable and says it is archived', () => {

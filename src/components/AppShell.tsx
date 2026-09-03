@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { windowChrome } from '../lib/bridge'
 import type { HotkeyRegistration, ProviderStatus } from '../lib/types'
 
 export type ShellRoute = 'library' | 'archive' | 'trash' | 'collections' | 'settings'
@@ -74,7 +75,12 @@ export function AppShell({
 
   return (
     <div className="app-shell">
-      <header className="titlebar">
+      {/* The window draws no native frame any more, so this header is the
+          titlebar. `data-tauri-drag-region` sits on the header alone: the empty
+          span between the brand and the quick actions is the grip, and the
+          controls layered over it stay clickable. Double-clicking the grip
+          maximises, which Tauri handles from the same attribute. */}
+      <header className="titlebar" data-tauri-drag-region>
         <button
           type="button"
           className="brand button ghost"
@@ -108,6 +114,8 @@ export function AppShell({
             <HotkeyBadge accelerator={explainHotkey} registration={explainRegistration} />
           </button>
         </div>
+
+        <WindowControls />
       </header>
 
       <aside className="rail">
@@ -154,6 +162,92 @@ export function AppShell({
         {children}
       </main>
     </div>
+  )
+}
+
+/**
+ * Minimise, maximise/restore and close, standing in for the frame Windows no
+ * longer draws.
+ *
+ * Maximised is frame state rather than application state, so it lives here and
+ * not in `App`, and it is read back from the window instead of inferred from
+ * the click — Win+Up, a drag to the top edge and the snap gestures all maximise
+ * without touching these buttons.
+ */
+function WindowControls() {
+  const [maximized, setMaximized] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+
+    const sync = () => {
+      windowChrome
+        .isMaximized()
+        .then((value) => {
+          if (alive) setMaximized(value)
+        })
+        .catch(() => {})
+    }
+
+    sync()
+    const unlisten = windowChrome.onResized(sync).catch(() => () => {})
+
+    return () => {
+      alive = false
+      unlisten.then((stop) => stop()).catch(() => {})
+    }
+  }, [])
+
+  return (
+    <div className="window-controls">
+      <button
+        type="button"
+        className="window-button"
+        onClick={() => void windowChrome.minimize()}
+        aria-label="Minimizar"
+        data-testid="window-minimize"
+      >
+        <WindowGlyph paths={['M0 5.5h10']} />
+      </button>
+      <button
+        type="button"
+        className="window-button"
+        onClick={() => void windowChrome.toggleMaximize()}
+        aria-label={maximized ? 'Restaurar' : 'Maximizar'}
+        data-testid="window-maximize"
+      >
+        {maximized ? (
+          <WindowGlyph paths={['M2.5 2.5v-2h7v7h-2', 'M0.5 2.5h7v7h-7z']} />
+        ) : (
+          <WindowGlyph paths={['M0.5 0.5h9v9h-9z']} />
+        )}
+      </button>
+      <button
+        type="button"
+        className="window-button close"
+        onClick={() => void windowChrome.close()}
+        aria-label="Fechar"
+        data-testid="window-close"
+      >
+        <WindowGlyph paths={['M0.5 0.5l9 9', 'M9.5 0.5l-9 9']} />
+      </button>
+    </div>
+  )
+}
+
+/**
+ * Drawn rather than typed. The rest of the shell uses text glyphs, but a
+ * restore icon has no character that is safe to assume is installed, and a
+ * window control that renders as a missing-glyph box is worse than an
+ * inconsistency. `currentColor` keeps them on the theme.
+ */
+function WindowGlyph({ paths }: { paths: string[] }) {
+  return (
+    <svg viewBox="0 0 10 10" aria-hidden="true" focusable="false">
+      {paths.map((path) => (
+        <path key={path} d={path} fill="none" stroke="currentColor" />
+      ))}
+    </svg>
   )
 }
 

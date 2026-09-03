@@ -59,6 +59,13 @@ vi.mock('./lib/bridge', async () => {
       testProvider: vi.fn(),
       exitApp: vi.fn(),
     },
+    windowChrome: {
+      minimize: vi.fn(async () => {}),
+      toggleMaximize: vi.fn(async () => {}),
+      close: vi.fn(async () => {}),
+      isMaximized: vi.fn(async () => false),
+      onResized: vi.fn(async () => () => {}),
+    },
     onQuickFlowChange: vi.fn(async () => () => {}),
     onCaptureLevel: vi.fn(async () => () => {}),
     onNotice: vi.fn(async () => () => {}),

@@ -14,6 +14,9 @@
   min-height: 620px;
 }
 
+/* This is the window's titlebar, not a header above one: the frame is off in
+   `tauri.conf.json` and the drag region lives on this element. Text selection
+   has to go, or every drag of the frame paints the brand blue. */
 .titlebar {
   grid-column: 1 / -1;
   display: flex;
@@ -24,6 +27,51 @@
   border-bottom: 1px solid var(--line);
   position: relative;
   z-index: 20;
+  user-select: none;
+}
+
+/* Flush into the corner: the negative margin cancels the header's own right
+   padding, because a gap beside the close button reads as a misalignment
+   against the screen edge. */
+.window-controls {
+  display: flex;
+  align-self: stretch;
+  margin-left: 4px;
+  margin-right: -18px;
+}
+
+.window-button {
+  width: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+/* Ten units drawn at ten pixels, so a one-unit stroke is one real pixel. */
+.window-button svg {
+  width: 10px;
+  height: 10px;
+}
+
+.window-button:hover {
+  background: var(--hover-veil);
+  color: var(--ink);
+}
+
+.window-button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+
+/* Windows paints close red and nothing else; keeping that is how the button
+   stays recognisable without a label. */
+.window-button.close:hover {
+  background: var(--danger);
+  color: var(--paper-strong);
 }
 
 .brand {
@@ -1475,11 +1523,16 @@ h3 {
 /* --- Organisation (CAP-AAT-organize) -------------------------------------- */
 
 /* The filter bar sits above the list and wraps instead of scrolling: a control
-   pushed off screen is a filter the user cannot tell is on. */
+   pushed off screen is a filter the user cannot tell is on.
+
+   What it must not do is wrap and leave the hole behind. Stretch rather than
+   `end` so every group starts at the same line and the labels read as one row;
+   the chip group centres itself inside the taller height instead of dragging
+   its legend below the others. */
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: stretch;
   gap: 12px;
   padding: 12px 14px;
   margin-bottom: 14px;
@@ -1488,15 +1541,59 @@ h3 {
   background: var(--panel-veil);
 }
 
+/* Groups grow into the slack. Left at their natural width they wrap early and
+   whatever falls to the next line sits beside the whole remainder of it —
+   which is what a lone date field looked like: a bar with a hole in it. */
 .filter-group {
   border: 0;
   margin: 0;
   padding: 0;
+  flex: 1 1 132px;
   min-width: 132px;
 }
 
 .filter-group legend {
   padding: 0;
+}
+
+/* Chips carry their own width and read left to right; growing the group would
+   only pad the space after the last chip. */
+.filter-origin {
+  flex: 0 1 auto;
+}
+
+.filter-origin .chip-row {
+  height: 100%;
+  align-items: center;
+  align-content: center;
+}
+
+/* Two dates under one label. Wider than a select, so it takes a larger share
+   of the slack, and it shrinks before it agrees to wrap. */
+.filter-period {
+  flex: 2 1 272px;
+  min-width: 244px;
+}
+
+.period-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.period-row .input {
+  min-width: 0;
+}
+
+.period-sep {
+  color: var(--ink-faint);
+}
+
+/* Clearing is not a filter. It belongs at the end of the bar rather than in
+   the sequence the eye reads to find out what is on. */
+.filter-clear {
+  margin-left: auto;
+  align-self: end;
 }
 
 .chip-row {
