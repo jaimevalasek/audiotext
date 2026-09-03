@@ -72,6 +72,10 @@ $RepoRoot    = Split-Path -Parent $PSScriptRoot
 $TauriDir    = Join-Path $RepoRoot 'src-tauri'
 $ArtifactDir = Join-Path $RepoRoot 'artifacts\windows'
 
+# The build this script is monitoring, so the lock is never released over a
+# compilation that is still running.
+$MonitoredPid = 0
+
 function Write-Step  { param([string]$Message) Write-Host "[build] $Message" }
 function Write-Warn  { param([string]$Message) Write-Host "[build] $Message" -ForegroundColor Yellow }
 function Write-Fail  { param([string]$Message) Write-Host "[build] $Message" -ForegroundColor Red }
@@ -144,6 +148,28 @@ function Stop-ProcessTree {
     & taskkill.exe /PID $ProcessId /T /F 2>&1 | Out-Null
 }
 
+function Test-TargetDirBusy {
+    # Cargo holds `.cargo-lock` for as long as it owns the target directory.
+    #
+    # The named mutex is released when *this* script exits. On 2026-09-03 a
+    # coordinator died while its cargo kept compiling; the next run took the
+    # abandoned mutex, started a second release build beside the first, and the
+    # desktop froze. The lock file answers what the mutex only approximates —
+    # not "did a coordinator exit" but "is anything still building right now".
+    foreach ($profileName in 'release', 'debug') {
+        $lock = Join-Path $TauriDir "target\$profileName\.cargo-lock"
+        if (-not (Test-Path $lock)) { continue }
+        try {
+            $handle = [System.IO.File]::Open($lock, 'Open', 'ReadWrite', 'None')
+            $handle.Close()
+        }
+        catch [System.IO.IOException] {
+            return $profileName
+        }
+    }
+    return $null
+}
+
 function Invoke-Monitored {
     param([string[]]$NpmArgs, [int]$CargoJobs)
 
@@ -165,6 +191,7 @@ function Invoke-Monitored {
     # -PassThru` reports $null, `exit $null` becomes exit 0, and a failed
     # clippy or test run is indistinguishable from a passing one.
     $null = $process.Handle
+    $script:MonitoredPid = $process.Id
 
     try { $process.PriorityClass = [System.Diagnostics.ProcessPriorityClass]::BelowNormal }
     catch { Write-Warn 'Below-normal priority refused by the OS; continuing at default priority.' }
@@ -195,6 +222,7 @@ function Invoke-Monitored {
     }
 
     $process.WaitForExit()
+    $script:MonitoredPid = 0
     if ($lowest -ne [double]::MaxValue) {
         Write-Step ("Lowest observed free RAM: {0} GiB." -f $lowest)
     }
@@ -218,9 +246,16 @@ function Publish-Bundle {
         throw "Bundle succeeded but no NSIS output was found at $nsisDir."
     }
 
-    $installers = @(Get-ChildItem -Path $nsisDir -Filter '*-setup.exe' -File)
+    # Only what carries the version being released. Tauri never clears this
+    # directory, so the previous release's installer is still sitting in it,
+    # and promoting everything found here copies that stale artifact into the
+    # new version's folder — where its filename says one version and the
+    # directory says another. verify:bundle catches it, but only after a
+    # release directory has already been published with two answers in it,
+    # and the next release would inherit both.
+    $installers = @(Get-ChildItem -Path $nsisDir -Filter "*_${Version}_*-setup.exe" -File)
     if ($installers.Count -eq 0) {
-        throw "Bundle succeeded but no *-setup.exe was produced in $nsisDir."
+        throw "Bundle succeeded but no installer for $Version was produced in $nsisDir."
     }
 
     # Promotion is additive. A previously promoted version stays on disk so a
@@ -243,6 +278,10 @@ function Publish-Bundle {
 $version   = Resolve-AppVersion
 $freeRam   = Get-FreeRamGiB
 $freeDisk  = Get-FreeDiskGiB -Path $RepoRoot
+# Two jobs by default, one when the machine is already under pressure. These
+# cover different failures and neither replaces the other: the RAM reading is a
+# snapshot of how loaded the machine is right now, while a second build landing
+# beside this one is caught by Test-TargetDirBusy before the lock is taken.
 $cargoJobs = if ($freeRam -lt $SingleJobBelowGiB) { 1 } else { 2 }
 $npmArgs   = Resolve-InnerCommand -Name $Task -Extra $Arguments
 
@@ -289,6 +328,13 @@ try {
         exit 3
     }
 
+    $busy = Test-TargetDirBusy
+    if ($busy) {
+        Write-Fail "A cargo build already owns src-tauri\target\$busy."
+        Write-Fail 'Two release builds at once is what exhausts this machine; this refuses instead of competing.'
+        exit 3
+    }
+
     $exitCode = Invoke-Monitored -NpmArgs $npmArgs -CargoJobs $cargoJobs
 
     if ($exitCode -ne 0) {
@@ -299,6 +345,12 @@ try {
     }
 }
 finally {
+    # No orphans. Unwinding while the build is still running would release the
+    # lock over a live compilation, and the next run would start a second one.
+    if ($script:MonitoredPid -ne 0 -and (Get-Process -Id $script:MonitoredPid -ErrorAction SilentlyContinue)) {
+        Write-Warn "Build still running as PID $script:MonitoredPid; terminating it before releasing the lock."
+        Stop-ProcessTree -ProcessId $script:MonitoredPid
+    }
     if ($acquired) { $mutex.ReleaseMutex() }
     $mutex.Dispose()
     Remove-Item Env:\CARGO_BUILD_JOBS -ErrorAction SilentlyContinue

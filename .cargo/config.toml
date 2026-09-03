@@ -1,12 +1,16 @@
 # Global build ceiling for this project.
 #
-# Engineering control "Build sem esgotar memoria" (implementation plan): the
-# reference machine has 15.9 GiB of RAM and Rust/Tauri link steps are the
-# heaviest consumers in the whole toolchain. Capping codegen units and parallel
-# jobs here means every invocation is bounded even if someone bypasses
-# scripts/build-windows.ps1 by accident.
+# Engineering control "Build sem esgotar memoria" (implementation plan):
+# Rust/Tauri link steps are the heaviest consumers in the whole toolchain, and
+# capping codegen units and parallel jobs here means every invocation is
+# bounded even if someone bypasses scripts/build-windows.ps1 by accident.
 #
-# scripts/build-windows.ps1 narrows this further to 1 job when free RAM is low.
+# Two jobs, with the script narrowing to one when free RAM is genuinely low.
+# What exhausted this machine on 2026-09-03 was not the second job: it was a
+# second *build* starting while the first still linked. That is now refused by
+# Test-TargetDirBusy in scripts/build-windows.ps1, which reads the target
+# directory's own lock. Paying six extra minutes on every build to insure
+# against something already prevented is the wrong trade.
 
 [build]
 jobs = 2
