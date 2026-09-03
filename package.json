@@ -1,6 +1,6 @@
 {
   "name": "aioson-audiotext",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Central pessoal de voz e texto para Windows 11, standalone, com nucleo em Rust.",
   "private": true,
   "type": "module",
