@@ -17,6 +17,13 @@
         "generic_secret_assignment"
       ],
       "reason": "confirmed false positive via commit:prepare"
+    },
+    {
+      "path": ".aioson/docs/deployer/app-readiness.md",
+      "rules": [
+        "generic_secret_assignment"
+      ],
+      "reason": "confirmed false positive: line 39 documents the ?access_token= query-string pattern, no credential value"
     }
   ],
   "blockPaths": [

@@ -16,6 +16,24 @@
       "absent": [{ "path": ".aioson/docs/gateway/agent-routing.md", "in": "selected" }]
     },
     {
+      "name": "the session digest leaves the full project context binding for an activated agent",
+      "agent": "dev",
+      "mode": "executing",
+      "task": "switch the project's test runner and update the stack notes",
+      "expect": [{ "path": ".aioson/context/project.context.md", "in": "must_load" }],
+      "absent": [{ "path": ".aioson/docs/gateway/agent-routing.md", "in": "selected" }]
+    },
+    {
+      "name": "agentless routing still reads the full project context and the routing kernel",
+      "agent": "neo",
+      "mode": "planning",
+      "task": "no agent was named; which lane fits this concrete request to add a CSV export button",
+      "expect": [
+        { "path": ".aioson/context/project.context.md", "in": "must_load" },
+        { "path": ".aioson/docs/gateway/agent-routing.md", "in": "selected" }
+      ]
+    },
+    {
       "name": "diagnosing a legacy Codex AGENTS regression reaches the archived entrypoint",
       "agent": "dev",
       "mode": "planning",
@@ -290,7 +308,7 @@
     },
     {
       "name": "deciding when the Play docs apply during architecture work reaches the agent usage guide",
-      "agent": "architect",
+      "agent": "planner",
       "mode": "planning",
       "task": "deciding when to apply the Play app docs during this architecture review, given the Play integrations involved",
       "expect": [{ "path": ".aioson/docs/play/agent-usage-guide.md", "in": "selected" }]
@@ -325,7 +343,7 @@
     },
     {
       "name": "finding the canonical Play source doc reaches the source map",
-      "agent": "architect",
+      "agent": "planner",
       "mode": "planning",
       "task": "trying to find the canonical Play docs to confirm the integration docs before implementing this feature",
       "expect": [{ "path": ".aioson/docs/play/source-map.md", "in": "selected" }]

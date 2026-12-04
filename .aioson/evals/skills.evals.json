@@ -2,6 +2,47 @@
   "version": 1,
   "scenarios": [
     {
+      "name": "a short kart prompt reaches experience discovery without asking for expansion",
+      "agent": "briefing",
+      "mode": "planning",
+      "task": "Quero um jogo de kart simples no navegador",
+      "expect": [
+        { "path": ".aioson/skills/process/briefing-expansion-scout/SKILL.md", "in": "skills" },
+        { "path": ".aioson/docs/feature-expansion-taxonomy.md", "in": "selected" }
+      ]
+    },
+    {
+      "name": "refiner independently discovers value in a racing experience",
+      "agent": "refiner",
+      "mode": "planning",
+      "task": "Revisar o briefing de um jogo de corrida simples e suas possibilidades",
+      "expect": [{ "path": ".aioson/skills/process/briefing-expansion-scout/SKILL.md", "in": "skills" }]
+    },
+    {
+      "name": "experience discovery applies beyond games",
+      "agent": "briefing",
+      "mode": "planning",
+      "task": "Explore a learning experience for practicing fractions with immediate feedback",
+      "expect": [
+        { "path": ".aioson/skills/process/briefing-expansion-scout/SKILL.md", "in": "skills" },
+        { "path": ".aioson/docs/feature-expansion-taxonomy.md", "in": "selected" }
+      ]
+    },
+    {
+      "name": "a settled wording correction does not route expansion even in refiner",
+      "agent": "refiner",
+      "mode": "planning",
+      "task": "Corrigir somente a grafia do titulo aprovado; nenhuma outra alteracao",
+      "absent": [{ "path": ".aioson/skills/process/briefing-expansion-scout/SKILL.md", "in": "skills" }]
+    },
+    {
+      "name": "a game implementation task does not load the discovery skill into dev",
+      "agent": "dev",
+      "mode": "executing",
+      "task": "Fix the kart game restart counter using the approved plan",
+      "absent": [{ "path": ".aioson/skills/process/briefing-expansion-scout/SKILL.md", "in": "skills" }]
+    },
+    {
       "name": "spec-driven route reaches dev on tracked feature work",
       "agent": "dev",
       "mode": "executing",
@@ -38,7 +79,7 @@
     },
     {
       "name": "prompt sharpener reaches an operator session improving an agent prompt",
-      "agent": "deyvin",
+      "agent": "dev",
       "mode": "planning",
       "task": "fazer um prompt audit do agente dev e reduzir prompt bloat sem perder os contratos",
       "expect": [{ "path": ".aioson/skills/process/prompt-sharpener/SKILL.md", "in": "skills" }]
@@ -82,6 +123,27 @@
       "expect": [{ "path": ".aioson/skills/process/secure-tdd/SKILL.md", "in": "skills" }]
     },
     {
+      "name": "explicit creative enrichment reaches Sheldon without prior expansion artifacts",
+      "agent": "sheldon",
+      "mode": "planning",
+      "task": "Quero enriquecimento criativo com visao horizontal para esta proposta",
+      "expect": [{ "path": ".aioson/skills/process/sheldon-expansion-audit/SKILL.md", "in": "skills" }]
+    },
+    {
+      "name": "product creative enrichment needs no prior expansion artifact",
+      "agent": "product",
+      "mode": "planning",
+      "task": "Quero enriquecimento criativo com visao horizontal para esta proposta",
+      "expect": [{ "path": ".aioson/skills/process/product-scope-expansion/SKILL.md", "in": "skills" }]
+    },
+    {
+      "name": "bounded product correction does not require expansion",
+      "agent": "product",
+      "mode": "planning",
+      "task": "Corrigir a grafia do nome aprovado no documento existente",
+      "absent": [{ "path": ".aioson/skills/process/product-scope-expansion/SKILL.md", "in": "skills" }]
+    },
+    {
       "name": "expansion audit reaches sheldon on a thin PRD",
       "agent": "sheldon",
       "mode": "planning",
@@ -103,8 +165,8 @@
       "expect": [{ "path": ".aioson/skills/static/harness-validate/SKILL.md", "in": "skills" }]
     },
     {
-      "name": "interface-design engine reaches ux-ui on visual direction work",
-      "agent": "ux-ui",
+      "name": "interface-design engine reaches refiner on visual direction work",
+      "agent": "refiner",
       "mode": "planning",
       "task": "escolher a direcao visual e o sistema de tokens para a nova landing page do produto",
       "expect": [{ "path": ".aioson/skills/design/interface-design/SKILL.md", "in": "skills" }]

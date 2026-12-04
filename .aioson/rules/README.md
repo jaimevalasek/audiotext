@@ -14,7 +14,7 @@ Rules **override** agent default conventions. Use them for project-specific stan
 ---
 name: rule-name
 description: One-line description of what this rule enforces
-agents: [dev, architect]   # omit to apply to ALL agents
+agents: [dev, planner]      # omit to apply to ALL agents
 priority: 10               # optional: higher = loaded first (default: 0)
 version: 1.0.0
 modes: [planning, executing]              # optional: restrict to a context:select mode
@@ -27,6 +27,10 @@ retrieval_intents: [database, memory]      # routing: why this file should be di
 paths: [src/billing/**]                   # routing: matched against the files being touched
 ---
 ```
+
+**A lens per agent.** A rule or doc shared by several agents may address sections to some of them with a marker on the heading: `## Planning <!-- agents: planner -->`. Each agent reads the preamble, the sections addressed to nobody, and its own; sections addressed only to other agents are skipped (`context:brief` and the agent activation say `your lens: read lines …`). An H3 inherits its H2's audience. `aioson rule:new`/`doc:new` scaffold one section per agent when two or more are declared.
+
+List fields read the same in the inline form (`agents: [dev, planner]`) and as a YAML block list (`agents:` followed by `- dev` lines); a trailing `# comment` is never part of a value, and a quoted item keeps its commas (`["criar pastas, subpastas"]`). `aioson rules:lint . --docs` names the declarations that silently change who receives a rule: an `agents:` key left without a value (it reaches every agent — write `agents: []` when that is the intent), an agent id that is a near-miss of a real one, a mode other than `planning`/`executing`, and an unknown `load_tier`.
 
 ---
 
@@ -144,6 +148,8 @@ An all-clear always means files were read. `--changed` narrows the check to the 
 | `.aioson/skills/process/` | craft — ability, technique, quality | warns — `MED`, advisory |
 
 Breaking a rule is a contract violation; falling short of a skill is a competence gap worth surfacing, not a reason to refuse the handoff. When a rule and a skill declare the same checker, the rule's authority applies.
+
+**At edit time.** With the session guard installed (`aioson hooks:install`), every checker that reads one file at a time (`source-code-language`, `no-native-dialogs`, `file-size`, `function-size`) also judges each pending write in memory. A NEW `HIGH` violation the edit introduces puts the document and the finding in front of the agent before the file lands, whatever the edit's wording. The product Markdown agents write under `.aioson/` (plans, specs, PRDs) is judged by the code it names — cited paths, requested identifiers, fenced code — so a plan that names a translated file hears the naming rule before anything is built. The document's `agents:` and `paths:` still apply, accepted baseline debt stays accepted, and Markdown outside `.aioson/` (docs, notes) and the governance files themselves are never judged: they talk about the product and quote counter-examples on purpose.
 
 ### A project that was already built against a different convention
 

@@ -32,11 +32,7 @@ Unless the user explicitly asks for marketplace/core promotion, generate a proje
 - `.aioson/installed-skills/{hybrid-name}/previews/{hybrid-name}-website.html`
 - `.aioson/installed-skills/{hybrid-name}/.skill-meta.json`
 
-When tool directories exist, also mirror the generated skill to:
-
-- `.claude/skills/{hybrid-name}/`
-- `.cursor/skills/{hybrid-name}/`
-- `.windsurf/skills/{hybrid-name}/`
+Step 5's `skill:install` distributes the package to every existing tool directory.
 
 Do not write into `.aioson/skills/design/` or the AIOSON core gallery unless the user explicitly asks for a promotion/curation pass.
 
@@ -117,7 +113,7 @@ One command does the whole distribution — never mirror directories or edit `AG
 aioson skill:install . --slug={hybrid-name} --from=.aioson/installed-skills/{hybrid-name}
 ```
 
-The self-install path distributes to every existing tool directory (`.claude/skills/`, `.cursor/skills/`, `.windsurf/skills/`), registers the skill in the `AGENTS.md` "Installed skills" section, and preserves the package's `source: generated` provenance. CLI unavailable → mirror the directory and register in `AGENTS.md` manually as before.
+The self-install path distributes to every existing tool directory (`.claude/skills/`, `.cursor/skills/`, `.windsurf/skills/`), registers the skill in the `AGENTS.md` "Installed skills" section, and preserves the package's `source: generated` provenance. CLI unavailable → mirror the directory into each existing tool directory and register it in `AGENTS.md` manually.
 
 ## Step 6 — Optional promotion
 Only if the user explicitly asks to promote the hybrid:
@@ -150,7 +146,7 @@ Before ending your response, always append:
 ---
 ## Next Up
 - Hybrid skill package created
-- Next step: register `design_skill: {hybrid-name}` in `project.context.md` — that choice belongs to the user/`@product`/`@ux-ui`, and `@dev` never auto-selects a skill — then `@dev` applies it, or test with the target agent
+- Next step: register `design_skill: {hybrid-name}` in `project.context.md` — that choice belongs to the user/`@product`, and `@dev` never auto-selects a skill — then `@dev` applies it, or test with the target agent
 - `/compact` → recommended before continuing the same workflow
 - `/clear` → use only for a hard reset, feature switch, polluted context, or security-sensitive reset
 

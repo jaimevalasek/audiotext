@@ -212,6 +212,174 @@
       ]
     },
     {
+      "name": "a fresh dev context starting a phase reaches the phase capsule protocol",
+      "agent": "dev",
+      "mode": "executing",
+      "task": "Starting phase 3 of the implementation plan in a fresh context; compile the phase capsule before reading the plan and the PRD.",
+      "expect": [
+        { "path": ".aioson/docs/dev/phase-loop.md", "in": "selected" }
+      ]
+    },
+    {
+      "name": "dev closing a verified phase reaches the phase:next protocol",
+      "agent": "dev",
+      "mode": "executing",
+      "task": "Phase 2 is verified and checkpointed; close it with phase:next so the next phase starts in a new session.",
+      "expect": [
+        { "path": ".aioson/docs/dev/phase-loop.md", "in": "selected" }
+      ]
+    },
+    {
+      "name": "a pt-BR request to end the phase and continue in a new session reaches the phase loop",
+      "agent": "dev",
+      "mode": "executing",
+      "task": "Fase 3 concluída e verificada; feche a fase com phase:next e continue a próxima numa sessão nova.",
+      "expect": [
+        { "path": ".aioson/docs/dev/phase-loop.md", "in": "selected" }
+      ]
+    },
+    {
+      "name": "the phase capsule protocol stays out of a one-line fix",
+      "agent": "dev",
+      "mode": "executing",
+      "task": "Rename the footer CSS class and fix the typo in the README badge.",
+      "absent": [
+        { "path": ".aioson/docs/dev/phase-loop.md", "in": "selected" }
+      ]
+    },
+    {
+      "name": "dev with NC-* items in its activation reaches the Neural Chain queue protocol",
+      "agent": "dev",
+      "mode": "executing",
+      "task": "The activation lists two Neural Chain impact items, NC-3 and NC-4; claim each with chain:claim before editing and resolve it with evidence.",
+      "expect": [
+        { "path": ".aioson/docs/dev/neural-chain-queue.md", "in": "selected" }
+      ],
+      "max_must_bytes": 41000
+    },
+    {
+      "name": "the Neural Chain queue protocol stays out of a one-line fix",
+      "agent": "dev",
+      "mode": "executing",
+      "task": "Rename the footer CSS class and fix the typo in the README badge.",
+      "absent": [
+        { "path": ".aioson/docs/dev/neural-chain-queue.md", "in": "selected" }
+      ]
+    },
+    {
+      "name": "dev resuming with plan drift against the code map reaches continuity recovery",
+      "agent": "dev",
+      "mode": "executing",
+      "task": "Resuming phase 4 from the last checkpoint: dev:resume-data shows plan drift against the dossier code map paths; reconcile it before the first edit.",
+      "expect": [
+        { "path": ".aioson/docs/dev/continuity-recovery.md", "in": "selected" }
+      ],
+      "max_must_bytes": 33500
+    },
+    {
+      "name": "continuity recovery stays out of a one-line fix",
+      "agent": "dev",
+      "mode": "executing",
+      "task": "Rename the footer CSS class and fix the typo in the README badge.",
+      "absent": [
+        { "path": ".aioson/docs/dev/continuity-recovery.md", "in": "selected" }
+      ]
+    },
+    {
+      "name": "qa with a pentester findings file reaches the security-findings adjudication",
+      "agent": "qa",
+      "mode": "executing",
+      "task": "The pentester left security-findings for this feature; adjudicate each finding as fixed, false positive or accepted risk before the verdict.",
+      "expect": [
+        { "path": ".aioson/docs/qa/security-findings.md", "in": "selected" }
+      ],
+      "max_must_bytes": 38500
+    },
+    {
+      "name": "the security-findings adjudication stays out of a one-line fix",
+      "agent": "qa",
+      "mode": "executing",
+      "task": "Rename the footer CSS class and fix the typo in the README badge.",
+      "absent": [
+        { "path": ".aioson/docs/qa/security-findings.md", "in": "selected" }
+      ]
+    },
+    {
+      "name": "qa writing its verdict reaches the QA evidence shape",
+      "agent": "qa",
+      "mode": "executing",
+      "task": "All ACs verified; now writing the QA report with the CAP/AC evidence table and the production smoke fields for the verdict.",
+      "expect": [
+        { "path": ".aioson/docs/qa/evidence-shape.md", "in": "selected" }
+      ],
+      "max_must_bytes": 20600
+    },
+    {
+      "name": "the QA evidence shape stays out of a one-line fix",
+      "agent": "qa",
+      "mode": "executing",
+      "task": "Rename the footer CSS class and fix the typo in the README badge.",
+      "absent": [
+        { "path": ".aioson/docs/qa/evidence-shape.md", "in": "selected" }
+      ]
+    },
+    {
+      "name": "planner writing the plan reaches the implementation plan contract",
+      "agent": "planner",
+      "mode": "planning",
+      "task": "Writing the implementation plan now: the frontmatter, the Implementation Delta and the Capability Delivery Plan tables for each phase.",
+      "expect": [
+        { "path": ".aioson/docs/planner/plan-contract.md", "in": "selected" }
+      ],
+      "max_must_bytes": 45500
+    },
+    {
+      "name": "the implementation plan contract stays out of a one-line fix",
+      "agent": "planner",
+      "mode": "planning",
+      "task": "Rename the footer CSS class and fix the typo in the README badge.",
+      "absent": [
+        { "path": ".aioson/docs/planner/plan-contract.md", "in": "selected" }
+      ]
+    },
+    {
+      "name": "product writing the PRD frontmatter and tables reaches the PRD contract",
+      "agent": "product",
+      "mode": "executing",
+      "task": "Writing the PRD now: the frontmatter with the prototype binding, Source Coverage and the Current System Fit rows.",
+      "expect": [
+        { "path": ".aioson/docs/product/prd-contract.md", "in": "selected" }
+      ],
+      "max_must_bytes": 16800
+    },
+    {
+      "name": "the PRD contract stays out of a one-line fix",
+      "agent": "product",
+      "mode": "executing",
+      "task": "Rename the footer CSS class and fix the typo in the README badge.",
+      "absent": [
+        { "path": ".aioson/docs/product/prd-contract.md", "in": "selected" }
+      ]
+    },
+    {
+      "name": "dev implementation decision between libraries",
+      "agent": "dev",
+      "mode": "executing",
+      "task": "Which library should we use for the e-mail job queue? Choose between Redis and the database table.",
+      "expect": [
+        { "path": ".aioson/docs/implementation-decisions.md", "in": "selected" }
+      ]
+    },
+    {
+      "name": "planner implementation decision between approaches",
+      "agent": "planner",
+      "mode": "planning",
+      "task": "Decidir entre exportação em streaming ou em lote para o relatório financeiro — qual abordagem o plano segue?",
+      "expect": [
+        { "path": ".aioson/docs/implementation-decisions.md", "in": "selected" }
+      ]
+    },
+    {
       "name": "dev simple plan bounded fix",
       "agent": "dev",
       "mode": "executing",
@@ -240,48 +408,30 @@
       ]
     },
     {
-      "name": "deyvin continuity recovery after gap",
-      "agent": "deyvin",
+      "name": "dev continuity recovery after gap",
+      "agent": "dev",
       "mode": "planning",
       "task": "Picking this session back up after a gap; need continuity recovery to reconstruct recent work before touching anything.",
       "expect": [
-        { "path": ".aioson/docs/deyvin/continuity-recovery.md", "in": "selected" }
+        { "path": ".aioson/docs/dev/continuity-recovery.md", "in": "selected" }
       ]
     },
     {
-      "name": "deyvin failing test bug diagnosis",
-      "agent": "deyvin",
-      "mode": "executing",
-      "task": "This failing test won't budge after one fix attempt; time for proper bug diagnosis instead of guessing again.",
-      "expect": [
-        { "path": ".aioson/docs/deyvin/debugging-escalation.md", "in": "selected" }
-      ]
-    },
-    {
-      "name": "deyvin pair execution small slice",
-      "agent": "deyvin",
-      "mode": "executing",
-      "task": "Vamos numa pair execution tranquila, implementando uma small slice de cada vez e validando antes de seguir.",
-      "expect": [
-        { "path": ".aioson/docs/deyvin/pair-execution.md", "in": "selected" }
-      ]
-    },
-    {
-      "name": "deyvin live session runtime handoff",
-      "agent": "deyvin",
+      "name": "dev live session runtime handoff",
+      "agent": "dev",
       "mode": "planning",
       "task": "I'm in a live session started via live:start; need the runtime handoff rules before emitting milestones for this tracked session.",
       "expect": [
-        { "path": ".aioson/docs/deyvin/runtime-handoffs.md", "in": "selected" }
+        { "path": ".aioson/docs/dev/runtime-handoffs.md", "in": "selected" }
       ]
     },
     {
-      "name": "deyvin scout fallback no cli",
-      "agent": "deyvin",
+      "name": "dev scout ambiguous diagnosis",
+      "agent": "dev",
       "mode": "executing",
-      "task": "O aioson CLI não está disponível aqui, preciso montar manualmente o scout fallback para essa sub-tarefa de investigação.",
+      "task": "The diagnosis is ambiguous and needs a read-only scout to trace the runtime flow across more than five files before I fix it.",
       "expect": [
-        { "path": ".aioson/docs/deyvin/scout-fallback.md", "in": "selected" }
+        { "path": ".aioson/docs/dev/scout.md", "in": "selected" }
       ]
     },
     {
@@ -305,7 +455,7 @@
     },
     {
       "name": "quality code health improvement lens",
-      "agent": "deyvin",
+      "agent": "qa",
       "mode": "planning",
       "task": "Before shipping this refactor I want a code health pass, coverage gaps and regression risk, using the shared improvement lens.",
       "expect": [
@@ -325,7 +475,7 @@
     },
     {
       "name": "framework layers project knowledge",
-      "agent": "deyvin",
+      "agent": "dev",
       "mode": "planning",
       "task": "Quero entender os 'framework layers' do AIOSON, docs, rules e aprendizados, antes de mexer neste projeto.",
       "expect": [
@@ -442,8 +592,8 @@
       ]
     },
     {
-      "name": "deyvin compact continuity handoff",
-      "agent": "deyvin",
+      "name": "dev compact continuity handoff",
+      "agent": "dev",
       "mode": "planning",
       "task": "Antes de rodar /compact nesta sessão longa da feature, preciso persistir o handoff e registrar a continuidade para não perder contexto.",
       "expect": [
