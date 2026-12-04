@@ -102,6 +102,10 @@ impl SttProvider for WhisperCliProvider {
         // every value here comes from the manifest or from paths this process
         // created itself.
         let mut command = Command::new(&executable);
+        // A GUI parent does not prevent a console sidecar from creating its
+        // own window. Keep diagnostics on the existing stderr pipe instead.
+        #[cfg(target_os = "windows")]
+        command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
         command
             .arg("--model")
             .arg(&model_path)
