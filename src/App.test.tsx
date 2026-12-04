@@ -70,6 +70,7 @@ vi.mock('./lib/bridge', async () => {
     onCaptureLevel: vi.fn(async () => () => {}),
     onNotice: vi.fn(async () => () => {}),
     onExitRequested: vi.fn(async () => () => {}),
+    onFileDrag: vi.fn(async () => () => {}),
     onAssetProgress: vi.fn(async () => () => {}),
   }
 })

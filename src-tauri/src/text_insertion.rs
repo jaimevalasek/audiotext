@@ -14,6 +14,8 @@ pub struct InsertionTarget {
     process_id: u32,
     process_started_at: u64,
     runtime_id: Vec<i32>,
+    dictation: bool,
+    focus_window: usize,
 }
 
 #[derive(Debug, Default)]
@@ -162,14 +164,16 @@ mod platform {
         PROCESS_QUERY_LIMITED_INFORMATION,
     };
     use windows::Win32::UI::Accessibility::{
-        CUIAutomation, IUIAutomation, IUIAutomationElement, IUIAutomationValuePattern,
-        UIA_ValuePatternId,
+        CUIAutomation, IUIAutomation, IUIAutomationElement, IUIAutomationTextPattern,
+        IUIAutomationValuePattern, UIA_TextPatternId, UIA_ValuePatternId,
     };
     use windows::Win32::UI::Input::KeyboardAndMouse::{
-        SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, VK_CONTROL, VK_V,
+        GetAsyncKeyState, SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP,
+        VK_CONTROL, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT, VK_V,
     };
     use windows::Win32::UI::WindowsAndMessaging::{
-        GetForegroundWindow, GetWindowThreadProcessId, IsWindow, SetForegroundWindow,
+        GetClassNameW, GetForegroundWindow, GetGUIThreadInfo, GetWindowThreadProcessId, IsChild,
+        IsWindow, SetForegroundWindow, GUITHREADINFO,
     };
 
     struct ComScope {
@@ -259,6 +263,7 @@ mod platform {
     fn inspect_editable_element(
         element: &IUIAutomationElement,
         process_id: u32,
+        terminal: bool,
     ) -> Result<Vec<i32>, InsertionFailure> {
         let element_process =
             unsafe { element.CurrentProcessId() }.map_err(|_| InsertionFailure::TargetChanged)?;
@@ -281,16 +286,37 @@ mod platform {
             return Err(InsertionFailure::Password);
         }
 
-        let value_pattern: IUIAutomationValuePattern =
-            unsafe { element.GetCurrentPatternAs(UIA_ValuePatternId) }
-                .map_err(|_| InsertionFailure::NotEditable)?;
-        if unsafe { value_pattern.CurrentIsReadOnly() }
-            .map_err(|_| InsertionFailure::NotEditable)?
-            .as_bool()
-        {
-            return Err(InsertionFailure::NotEditable);
+        match unsafe {
+            element.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId)
+        } {
+            Ok(value_pattern) => {
+                if unsafe { value_pattern.CurrentIsReadOnly() }
+                    .map_err(|_| InsertionFailure::NotEditable)?
+                    .as_bool()
+                {
+                    return Err(InsertionFailure::NotEditable);
+                }
+            }
+            Err(_) if terminal => {
+                // Windows Terminal and Console Host expose TextPattern instead
+                // of ValuePattern. Never extend this to arbitrary read-only documents.
+                let _: IUIAutomationTextPattern =
+                    unsafe { element.GetCurrentPatternAs(UIA_TextPatternId) }
+                        .map_err(|_| InsertionFailure::NotEditable)?;
+            }
+            Err(_) => return Err(InsertionFailure::NotEditable),
         }
         runtime_id(element)
+    }
+
+    fn is_terminal_window(window: HWND, dictation: bool) -> bool {
+        let mut class = [0u16; 256];
+        let length = unsafe { GetClassNameW(window, &mut class) };
+        length > 0
+            && super::allows_terminal_pattern(
+                dictation,
+                &String::from_utf16_lossy(&class[..length as usize]),
+            )
     }
 
     fn process_integrity_level(process_id: u32) -> Option<u32> {
@@ -363,6 +389,100 @@ mod platform {
     }
 
     pub fn capture_target() -> Option<InsertionTarget> {
+        capture_target_in_mode(false)
+    }
+
+    pub fn capture_dictation_target() -> Option<InsertionTarget> {
+        // Global dictation pastes into the user's keyboard destination. WebView,
+        // Electron and terminal controls need not expose UIA ValuePattern, and
+        // their accessibility provider may belong to a separate renderer PID.
+        let window = unsafe { GetForegroundWindow() };
+        let mut process_id = 0;
+        unsafe { GetWindowThreadProcessId(window, Some(&mut process_id)) };
+        if process_id == 0
+            || process_id == std::process::id()
+            || !target_is_not_higher_integrity(process_id)
+        {
+            return None;
+        }
+        let focus_window = native_focus(window).ok()?;
+        let _com = ComScope::enter().ok();
+        let automation = create_automation().ok();
+        let runtime_id = settled_dictation_element_id(automation.as_ref(), window).ok()?;
+        if unsafe { GetForegroundWindow() } != window {
+            return None;
+        }
+        Some(InsertionTarget {
+            window: window.0 as usize,
+            process_id,
+            process_started_at: process_started_at(process_id)?,
+            runtime_id,
+            dictation: true,
+            focus_window,
+        })
+    }
+
+    fn native_focus(window: HWND) -> Result<usize, InsertionFailure> {
+        let mut info = GUITHREADINFO {
+            cbSize: size_of::<GUITHREADINFO>() as u32,
+            ..Default::default()
+        };
+        unsafe { GetGUIThreadInfo(0, &mut info) }.map_err(|_| InsertionFailure::FocusDenied)?;
+        if info.hwndFocus.0.is_null()
+            || (info.hwndFocus != window && !unsafe { IsChild(window, info.hwndFocus) }.as_bool())
+        {
+            return Err(InsertionFailure::TargetChanged);
+        }
+        Ok(info.hwndFocus.0 as usize)
+    }
+
+    fn dictation_element_id(
+        automation: Option<&IUIAutomation>,
+    ) -> Result<Vec<i32>, InsertionFailure> {
+        let Some(element) = automation.and_then(|a| unsafe { a.GetFocusedElement() }.ok()) else {
+            return Ok(Vec::new());
+        };
+        if unsafe { element.CurrentIsPassword() }.is_ok_and(|value| value.as_bool()) {
+            return Err(InsertionFailure::Password);
+        }
+        if unsafe { element.CurrentIsEnabled() }.is_ok_and(|value| !value.as_bool()) {
+            return Err(InsertionFailure::NotEditable);
+        }
+        if let Ok(value) =
+            unsafe { element.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId) }
+        {
+            if unsafe { value.CurrentIsReadOnly() }.is_ok_and(|value| value.as_bool()) {
+                return Err(InsertionFailure::NotEditable);
+            }
+        }
+        // UIA is an additional identity guard, not a prerequisite for typing.
+        Ok(runtime_id(&element).unwrap_or_default())
+    }
+
+    fn settled_dictation_element_id(
+        automation: Option<&IUIAutomation>,
+        window: HWND,
+    ) -> Result<Vec<i32>, InsertionFailure> {
+        // Chromium activates accessibility lazily: its first focused element
+        // can be a generic pane, replaced shortly afterwards by the editor.
+        // Capture that settled identity so insertion does not mistake provider
+        // initialization for the user moving to another field.
+        let mut previous = dictation_element_id(automation)?;
+        for attempt in 1..=8 {
+            thread::sleep(Duration::from_millis(100));
+            if unsafe { GetForegroundWindow() } != window {
+                return Err(InsertionFailure::TargetChanged);
+            }
+            let current = dictation_element_id(automation)?;
+            if attempt >= 3 && current == previous {
+                return Ok(current);
+            }
+            previous = current;
+        }
+        Err(InsertionFailure::TargetChanged)
+    }
+
+    fn capture_target_in_mode(dictation: bool) -> Option<InsertionTarget> {
         let _com = ComScope::enter().ok()?;
         let window = unsafe { GetForegroundWindow() };
         if window.0.is_null() {
@@ -379,12 +499,16 @@ mod platform {
 
         let automation = create_automation().ok()?;
         let element = unsafe { automation.GetFocusedElement() }.ok()?;
-        let runtime_id = inspect_editable_element(&element, process_id).ok()?;
+        let runtime_id =
+            inspect_editable_element(&element, process_id, is_terminal_window(window, dictation))
+                .ok()?;
         Some(InsertionTarget {
             window: window.0 as usize,
             process_id,
             process_started_at: process_started_at(process_id)?,
             runtime_id,
+            dictation,
+            focus_window: 0,
         })
     }
 
@@ -457,10 +581,50 @@ mod platform {
             return Err(InsertionFailure::TargetChanged);
         }
         let target = lease.target();
-        let _com = ComScope::enter()?;
-        let automation = create_automation()?;
+        let _com = ComScope::enter().ok();
+        let automation = create_automation().ok();
         let window = validate_window(target)?;
-        if !unsafe { SetForegroundWindow(window) }.as_bool() {
+        // A quick transcription may finish while Ctrl+Alt+D is still held.
+        // Wait for physical modifiers; never release keys owned by the user.
+        let modifiers = [VK_CONTROL, VK_MENU, VK_SHIFT, VK_LWIN, VK_RWIN];
+        let mut released = false;
+        for _ in 0..80 {
+            if lease.is_cancelled() {
+                return Err(InsertionFailure::TargetChanged);
+            }
+            if modifiers
+                .iter()
+                .all(|key| unsafe { GetAsyncKeyState(key.0 as i32) } >= 0)
+            {
+                released = true;
+                break;
+            }
+            thread::sleep(Duration::from_millis(25));
+        }
+        if !released {
+            return Err(InsertionFailure::InputDenied);
+        }
+        validate_window(target)?;
+        if target.dictation && unsafe { GetForegroundWindow() } != window {
+            return Err(InsertionFailure::TargetChanged);
+        }
+        if target.dictation {
+            let focus = native_focus(window)?;
+            let current_id = dictation_element_id(automation.as_ref())?;
+            if !super::dictation_focus_matches(
+                target.focus_window,
+                focus,
+                &target.runtime_id,
+                &current_id,
+            ) || lease.is_cancelled()
+                || unsafe { GetForegroundWindow() } != window
+            {
+                return Err(InsertionFailure::TargetChanged);
+            }
+            return send_paste_once();
+        }
+        let automation = automation.ok_or(InsertionFailure::Unsupported)?;
+        if !target.dictation && !unsafe { SetForegroundWindow(window) }.as_bool() {
             return Err(InsertionFailure::FocusDenied);
         }
 
@@ -469,9 +633,13 @@ mod platform {
             if unsafe { GetForegroundWindow() } == window {
                 saw_foreground = true;
                 if let Ok(element) = unsafe { automation.GetFocusedElement() } {
-                    match inspect_editable_element(&element, target.process_id) {
+                    match inspect_editable_element(
+                        &element,
+                        target.process_id,
+                        is_terminal_window(window, target.dictation),
+                    ) {
                         Ok(runtime_id) if runtime_id == target.runtime_id => {
-                            if lease.is_cancelled() {
+                            if lease.is_cancelled() || unsafe { GetForegroundWindow() } != window {
                                 return Err(InsertionFailure::TargetChanged);
                             }
                             return send_paste_once();
@@ -496,7 +664,33 @@ mod platform {
 }
 
 #[cfg(target_os = "windows")]
-pub use platform::{capture_target, insert_into_target};
+pub use platform::{capture_dictation_target, capture_target, insert_into_target};
+
+#[cfg(any(target_os = "windows", test))]
+fn dictation_focus_matches(
+    expected_window: usize,
+    actual_window: usize,
+    expected_id: &[i32],
+    actual_id: &[i32],
+) -> bool {
+    expected_window != 0
+        && expected_window == actual_window
+        && (expected_id.is_empty() || expected_id == actual_id)
+}
+
+#[cfg(any(target_os = "windows", test))]
+fn allows_terminal_pattern(dictation: bool, class: &str) -> bool {
+    dictation
+        && matches!(
+            class,
+            "CASCADIA_HOSTING_WINDOW_CLASS" | "ConsoleWindowClass"
+        )
+}
+
+#[cfg(not(target_os = "windows"))]
+pub fn capture_dictation_target() -> Option<InsertionTarget> {
+    None
+}
 
 #[cfg(not(target_os = "windows"))]
 pub fn capture_target() -> Option<InsertionTarget> {
@@ -518,6 +712,8 @@ mod tests {
             process_id: 20,
             process_started_at: 30,
             runtime_id: vec![id],
+            dictation: false,
+            focus_window: 0,
         }
     }
 
@@ -560,5 +756,41 @@ mod tests {
             coordinator.begin().unwrap_err().code,
             ErrorCode::TextTargetUnavailable
         );
+    }
+
+    #[test]
+    fn dictation_terminal_fallback_does_not_accept_arbitrary_readonly_documents() {
+        assert!(allows_terminal_pattern(
+            true,
+            "CASCADIA_HOSTING_WINDOW_CLASS"
+        ));
+        assert!(allows_terminal_pattern(true, "ConsoleWindowClass"));
+        assert!(!allows_terminal_pattern(false, "ConsoleWindowClass"));
+        assert!(!allows_terminal_pattern(true, "Chrome_WidgetWin_1"));
+        assert!(!allows_terminal_pattern(true, ""));
+    }
+
+    #[test]
+    fn cancelling_or_replacing_target_revokes_an_inflight_insertion() {
+        let coordinator = InsertionCoordinator::default();
+        coordinator.replace(Some(target(1)));
+        let lease = coordinator.begin().unwrap();
+        coordinator.clear();
+        assert!(lease.is_cancelled());
+        coordinator.replace(Some(target(2)));
+        let lease = coordinator.begin().unwrap();
+        coordinator.replace(Some(target(3)));
+        assert!(lease.is_cancelled());
+    }
+
+    #[test]
+    fn native_keyboard_focus_supports_controls_without_uia_value_pattern() {
+        assert!(dictation_focus_matches(42, 42, &[], &[]));
+        assert!(dictation_focus_matches(42, 42, &[], &[1, 2]));
+        assert!(dictation_focus_matches(42, 42, &[1, 2], &[1, 2]));
+        assert!(!dictation_focus_matches(42, 43, &[], &[]));
+        assert!(!dictation_focus_matches(42, 42, &[1, 2], &[1, 3]));
+        assert!(!dictation_focus_matches(42, 42, &[1, 2], &[]));
+        assert!(!dictation_focus_matches(0, 0, &[], &[]));
     }
 }

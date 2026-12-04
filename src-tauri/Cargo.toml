@@ -3,7 +3,7 @@ name = "aioson-audiotext"
 version = "0.2.0"
 description = "Central pessoal de voz e texto para Windows 11"
 edition = "2021"
-rust-version = "1.82"
+rust-version = "1.85"
 publish = false
 
 [lib]
@@ -59,6 +59,12 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 # Audio capture and WAV materialisation for the STT sidecar.
 cpal = "0.15"
 hound = "3.5"
+
+# Decodes a file dropped on the window into the same 16 kHz mono PCM the
+# capture produces. Pure Rust, so no codec DLL or C toolchain joins the build.
+# Opus is deliberately absent: there is no mature pure-Rust decoder for it yet,
+# and the import refuses it with a clear message instead. Requires Rust 1.85.
+symphonia = { version = "0.6.1", features = ["aac", "alac", "isomp4", "mp3", "aiff", "caf"] }
 
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }

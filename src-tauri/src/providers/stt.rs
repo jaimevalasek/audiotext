@@ -19,6 +19,17 @@ use tokio::process::Command;
 /// that a wedged process is not mistaken for slow work.
 const TRANSCRIBE_TIMEOUT: Duration = Duration::from_secs(600);
 
+/// Every caller hands over 16 kHz mono 16-bit PCM.
+const WAV_BYTES_PER_SECOND: u64 = 32_000;
+
+/// A dropped file can run to thirty minutes, and the flat floor above would
+/// kill that legitimate job on a slower machine or with the larger model. The
+/// ceiling grows with the audio — never shorter than real time, which the
+/// small model beats sevenfold here — and never drops below the floor.
+fn transcribe_timeout(wav_bytes: u64) -> Duration {
+    TRANSCRIBE_TIMEOUT.max(Duration::from_secs(wav_bytes / WAV_BYTES_PER_SECOND))
+}
+
 /// Any transcript longer than this means something other than speech came back.
 const MAX_TRANSCRIPT_CHARS: usize = 200_000;
 
@@ -94,6 +105,12 @@ impl SttProvider for WhisperCliProvider {
             ));
         }
 
+        let timeout = transcribe_timeout(
+            std::fs::metadata(wav_path)
+                .map(|meta| meta.len())
+                .unwrap_or(0),
+        );
+
         std::fs::create_dir_all(&self.work_dir)?;
         let output_prefix = self.work_dir.join(format!("stt-{}", uuid::Uuid::new_v4()));
         let transcript_path = output_prefix.with_extension("txt");
@@ -163,7 +180,7 @@ impl SttProvider for WhisperCliProvider {
             kept
         };
 
-        let waited = tokio::time::timeout(TRANSCRIBE_TIMEOUT, async {
+        let waited = tokio::time::timeout(timeout, async {
             let (status, diagnostic) = tokio::join!(child.wait(), drain);
             (status, diagnostic)
         })
@@ -246,7 +263,23 @@ fn cleanup(path: &Path) {
 
 #[cfg(test)]
 mod tests {
-    use super::clamp_threads;
+    use super::{clamp_threads, transcribe_timeout, TRANSCRIBE_TIMEOUT};
+    use std::time::Duration;
+
+    #[test]
+    fn a_capture_keeps_the_flat_floor() {
+        // Five minutes of 16 kHz mono 16-bit.
+        assert_eq!(transcribe_timeout(5 * 60 * 32_000), TRANSCRIBE_TIMEOUT);
+        assert_eq!(transcribe_timeout(0), TRANSCRIBE_TIMEOUT);
+    }
+
+    #[test]
+    fn a_thirty_minute_file_gets_at_least_real_time() {
+        assert_eq!(
+            transcribe_timeout(30 * 60 * 32_000),
+            Duration::from_secs(30 * 60)
+        );
+    }
 
     #[test]
     fn thread_count_uses_half_the_logical_cpus_and_stops_at_eight() {

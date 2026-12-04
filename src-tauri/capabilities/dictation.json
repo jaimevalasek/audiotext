@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/windows-schema.json",
+  "identifier": "dictation",
+  "description": "The non-focusing dictation indicator only subscribes to native state and microphone levels.",
+  "windows": ["dictation"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+}

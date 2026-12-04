@@ -987,6 +987,40 @@ h3 {
   pointer-events: auto;
 }
 
+/* A file dragged over the window (simple plan file-transcription-drop). It
+   rides on .overlay-layer for position and breakpoints; Rust owns the drop. */
+.file-drop-hint {
+  z-index: 60;
+  background: var(--scrim);
+}
+
+.file-drop-card {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  width: min(480px, 100%);
+  padding: 32px 28px;
+  background: var(--paper);
+  border: 2px dashed var(--voice);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.file-drop-card strong {
+  color: var(--ink);
+  font-size: 21px;
+}
+
+.file-drop-card span {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.file-drop-card.busy {
+  border-color: var(--warning);
+}
+
 .flow-card {
   width: min(680px, 100%);
   max-height: calc(100vh - 122px);

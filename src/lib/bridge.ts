@@ -346,6 +346,23 @@ export function onNotice(handler: (message: string) => void): Promise<UnlistenFn
 }
 
 /**
+ * Whether files are being dragged over the window.
+ *
+ * Only the boolean crosses. The drop itself is taken by Rust from the native
+ * window event and enters the capture flow there, so no path ever travels back
+ * from the window through a command.
+ */
+export function onFileDrag(handler: (dragging: boolean) => void): Promise<UnlistenFn> {
+  return Promise.all([
+    listen('tauri://drag-enter', () => handler(true)),
+    listen('tauri://drag-leave', () => handler(false)),
+    listen('tauri://drag-drop', () => handler(false)),
+  ]).then((unlisteners) => () => {
+    for (const unlisten of unlisteners) unlisten()
+  })
+}
+
+/**
  * Raised when Exit was chosen while a recording or a save was still running.
  * The window must confirm; nothing terminates until `bridge.exitApp()` runs.
  */

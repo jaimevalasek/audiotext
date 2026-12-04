@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
+import { DictationOverlay } from './features/capture/DictationOverlay'
 import { applyTheme } from './lib/theme'
 import './styles/tokens.css'
 import './styles/app.css'
@@ -12,6 +13,8 @@ import './styles/app.css'
 // rather than on light means the common case — Windows dark, app dark — never
 // flashes at all.
 applyTheme('system')
+const dictationWindow = new URLSearchParams(window.location.search).has('dictation')
+document.documentElement.classList.toggle('dictation-document', dictationWindow)
 
 const container = document.getElementById('root')
 if (!container) {
@@ -20,6 +23,6 @@ if (!container) {
 
 createRoot(container).render(
   <StrictMode>
-    <App />
+    {dictationWindow ? <DictationOverlay /> : <App />}
   </StrictMode>,
 )

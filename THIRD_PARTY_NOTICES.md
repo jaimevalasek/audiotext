@@ -39,6 +39,7 @@ seleção ainda não foi feita.
 | [React 19](https://react.dev) | MIT | Interface |
 | [cpal](https://github.com/RustAudio/cpal) | Apache-2.0 | Captura de microfone |
 | [hound](https://github.com/ruuda/hound) | Apache-2.0 | Materialização do WAV temporário |
+| [Symphonia](https://github.com/pdeljanov/Symphonia) | MPL-2.0 | Decodificação de arquivos de áudio/vídeo arrastados (sem modificação; código-fonte no repositório indicado) |
 | [SQLx](https://github.com/launchbadge/sqlx) | MIT / Apache-2.0 | Acesso ao SQLite |
 | [SQLite](https://sqlite.org) | Domínio público | Biblioteca local |
 | [reqwest](https://github.com/seanmonstar/reqwest) | MIT / Apache-2.0 | Download verificado de modelos |

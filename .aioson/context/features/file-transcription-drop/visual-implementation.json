@@ -1,0 +1,458 @@
+{
+  "generator": "aioson verify:artifact@1.0.0",
+  "kind": "visual",
+  "slug": "file-transcription-drop",
+  "root": "C:\\dev\\playapps\\aioson-audiotext",
+  "mode": "advisory",
+  "ok": true,
+  "blocking": false,
+  "verdict": "pass",
+  "issues": [],
+  "warnings": [
+    "token adherence 46% (183 tokenized vs 217 literal values) — hardcoded colors and sizes are how a design system drifts",
+    "122 spacing values off the 4px grid (gap: 18px, padding: 18px, margin-right: 18px, gap: 10px, …) — systemless rhythm is the most visible amateur tell",
+    "1 emoji glyph(s) in the UI corpus (⚙) — emoji standing in for icons is a slop marker; use the icon set. Emoji inside seeded mock content is fine — judge in context",
+    "font families named but never delivered (cascadia code) — no @font-face and no webfont link in the corpus, so most machines silently render the OS fallback instead of the chosen face; link the typeface (the build contract's font exception) or embed a WOFF2 @font-face, and keep a deliberate fallback stack",
+    "craft floor: 2/5 premium levers active — missing: a delivered typeface (0 @font-face, webfont link absent); display-scale type (largest font-size 38px, floor 56px); verified evidence imagery (0 verified, 0 awaiting runtime verification). Hygiene alone reads as a default document, not a designed product; each lever is optional, the floor is not (visual-effects.md owns the vocabulary, the register's premium bar owns the shape)",
+    "shallow material system: the material lever rests on gradients + blur (finish depth 2/7) — a drawn palette with no system-level finish is the measured shape of generic AI output even when every hue is right. Token the finish so every route inherits it: register-sanctioned depth (rules/tonal steps/overlap where shadows are forbidden; a shadow strategy only where allowed), tinted washes, texture or blend at the declared dosage. The signature material is the top note, never the whole system",
+    "modern CSS breadth 1/7 capabilities — one isolated feature cannot modernize a whole surface; look across architecture, responsive composition, color, typography, interaction, motion, and performance. A zero-width result is the pre-2020 dialect; adopt only the capabilities the product earns (visual-effects.md, Modern baseline)",
+    "generation tell: 2 rule(s) ride a thick colored side border — the most recognizable generated-UI signature; carry the state in a background wash, an icon, or the tokened border system instead (status/tab/blockquote contexts are already exempt)",
+    "generation tell: 7 kicker/eyebrow label(s) directly above a heading — the heading carries its own weight; delete the label and let display scale argue. No brief earns this one back",
+    "generation tell: 9 font-size declaration(s) under 11px (10px, 9px) — functional text floors at 11px; if it matters enough to render, it matters enough to read",
+    "visual conformance NOT measured: no recorded prototype evidence for file-transcription-drop — nothing to hold the implementation to — this surface was not held to any prototype floor; record the outcome instead of assuming it",
+    "cross-project palette repetition / visual fingerprint: accent hue ~258° on a light ground resembles recent project \"aioson-play\" (Δ3°, same accent family with the ground polarity flipped) — palette, type, composition, material and motion fingerprints are compared; this source similarity is a review hint, not proof of identical rendered layouts. Draw a diversified start with `aioson design:seed` (or extract the owner's identity), or record the product reason for continuity"
+  ],
+  "checks": [
+    {
+      "id": "visual",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "metrics": {
+    "declarations": 1177,
+    "scoped_declarations": 1144,
+    "css_scope": {
+      "scoped": true,
+      "excluded_selectors": [
+        ".status-dot",
+        ".status-dot.warn",
+        ".status-dot.error",
+        ".origin-mark",
+        ".origin-mark.voice",
+        ".origin-mark.clipboard",
+        ".origin-mark.manual",
+        ".theme-swatch",
+        ".theme-swatch.light",
+        ".theme-swatch.dark",
+        ".theme-swatch.system",
+        ".toast.success",
+        "a"
+      ],
+      "uncertain_selectors": [
+        ".nav-link",
+        ".nav-link:hover",
+        ".nav-link.active",
+        ".nav-link.active .nav-icon",
+        ".button:hover:not(:disabled)",
+        ".button.primary:hover:not(:disabled)",
+        ".button.record:hover:not(:disabled)",
+        ".button.ghost:hover:not(:disabled)",
+        ".theme-option",
+        ".theme-option:hover:not(:disabled)",
+        ".theme-option.active",
+        ".theme-option:disabled",
+        ".skeleton-line:nth-child(2)",
+        ".skeleton-line:nth-child(3)",
+        ".source-block.clipboard-source",
+        ".file-drop-card",
+        ".file-drop-card strong",
+        ".file-drop-card span",
+        ".file-drop-card.busy",
+        ".toast",
+        ".toast.error",
+        ".chip.pressed",
+        ".tag.archived",
+        ".status-pill",
+        ".status-pill.ready",
+        ".status-pill.degraded",
+        ":root[data-theme='dark']"
+      ],
+      "dynamic_markup": true,
+      "limitation": "Source reachability only; cascade, visibility, selector relationships and runtime states require browser inspection."
+    },
+    "composition_signature": "{\"regions\":[\"section\",\"section\",\"header\",\"aside\",\"nav\",\"main\",\"section\",\"header\",\"footer\",\"section\",\"section\",\"header\",\"footer\",\"section\",\"header\",\"aside\",\"footer\",\"main\",\"section\",\"header\",\"aside\",\"footer\",\"section\",\"section\"],\"layouts\":[\"grid-template-columns: 236px minmax(0, 1fr)\",\"flex-direction: column\",\"grid-template-columns: minmax(0, 1fr) 285px\",\"grid-template-columns: 44px minmax(0, 1fr) auto\",\"grid-template-columns: repeat(3, minmax(0, 1fr))\",\"grid-template-columns: minmax(0, 1fr) 300px\",\"grid-template-columns: 90px minmax(0, 1fr)\",\"grid-template-columns: minmax(0, 1fr) 185px\",\"grid-template-columns: 28px 1fr\",\"grid-template-columns: 78px minmax(0, 1fr)\",\"grid-template-columns: 1fr\"],\"media\":[\"svg\"]}",
+    "token_adherence_pct": 46,
+    "tokenized_values": 183,
+    "literal_values": 217,
+    "spacing_on_grid": 95,
+    "spacing_off_grid": 122,
+    "depth_strategies": [
+      "borders",
+      "shadows"
+    ],
+    "depth_counts": {
+      "borders": 50,
+      "shadows": 12,
+      "blur": 2
+    },
+    "font_families": [
+      "cascadia code",
+      "segoe ui variable"
+    ],
+    "display_face": "cascadia code",
+    "font_delivery": {
+      "font_face_blocks": 0,
+      "webfont_linked": false,
+      "stylesheet_urls": [],
+      "declared_families": [],
+      "delivered_families": [],
+      "undelivered_families": [
+        "cascadia code"
+      ],
+      "delivered": false
+    },
+    "max_font_size_px": 38,
+    "font_size_count": 13,
+    "fluid_type": true,
+    "keyframes": 5,
+    "animated_declarations": 5,
+    "reduced_motion_handled": true,
+    "motion": {
+      "designed": true,
+      "transition_only": false,
+      "transitions": 1,
+      "keyframes": 5,
+      "keyframe_names": [
+        "pulse",
+        "rise",
+        "breathe",
+        "spin",
+        "toast-in"
+      ],
+      "applied_keyframes": 5,
+      "applied_keyframe_names": [
+        "pulse",
+        "rise",
+        "breathe",
+        "spin",
+        "toast-in"
+      ],
+      "unapplied_keyframes": [],
+      "animated_declarations": 5,
+      "ambient_loops": 3,
+      "signature": false,
+      "signature_kinds": [],
+      "scroll_reveal": false,
+      "reduced_motion_handled": true,
+      "reduced_motion_declared": true,
+      "reduced_motion_effective": true
+    },
+    "states_present": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus"
+    ],
+    "states_missing": [],
+    "interactive_surface": true,
+    "surface_capabilities": {
+      "focusable": true,
+      "controls": true,
+      "data_entry": true,
+      "async_work": true,
+      "collections": true
+    },
+    "states_owed": [
+      "loading",
+      "empty",
+      "error",
+      "disabled",
+      "focus"
+    ],
+    "states_unmet": [],
+    "max_card_nesting": 2,
+    "max_card_sibling_run": 4,
+    "card_sibling_class": "flow-card",
+    "emoji_glyphs": [
+      "⚙"
+    ],
+    "em_dash_prose": 3,
+    "prototype_anchors": false,
+    "primary_marker": false,
+    "tour_marker": false,
+    "media_elements": 0,
+    "media_evidence": {
+      "status": "absent",
+      "candidates": 0,
+      "verified": 0,
+      "unverified": 0,
+      "items": []
+    },
+    "native_dialog_calls": [],
+    "structured_inputs_without_semantics": [],
+    "destructive_controls": 11,
+    "dialog_machinery": true,
+    "kanban_surface": false,
+    "dnd_markers": false,
+    "management_surface": false,
+    "widget_markers": true,
+    "palette": {
+      "color_literals": 273,
+      "chromatic_share_pct": 21,
+      "hue_clusters": 5,
+      "accent_hue": 258,
+      "accent_chroma": 0.134,
+      "ground": {
+        "hex": "#f2f0ea",
+        "l": 0.96,
+        "c": 0.008,
+        "h": 91,
+        "pole": "light"
+      },
+      "origin": "prior",
+      "provenance": {
+        "reason": "no_draw",
+        "draw": null,
+        "closest_candidate": null,
+        "delta_deg": null
+      }
+    },
+    "tells": {
+      "active": 3,
+      "present": [
+        "colored side border",
+        "kicker above heading",
+        "tiny text"
+      ],
+      "gradient_text": 0,
+      "colored_side_border": 2,
+      "kicker_above_heading": 7,
+      "icon_tile_stack": 0,
+      "chromatic_glow": 0,
+      "block_shadow": 0,
+      "saturated_display_faces": [],
+      "bounce_easing": 0,
+      "tiny_text": 9,
+      "buzzwords": 0,
+      "negation_pivots": 0,
+      "sanctioned_faces": []
+    },
+    "surface_mode": {
+      "mode": "unknown",
+      "source": "detected",
+      "detected": "unknown",
+      "operate_score": 2,
+      "brand_score": 1,
+      "operate_signals": [
+        "sidebar shell",
+        "dense forms"
+      ],
+      "brand_signals": [
+        "section rhythm"
+      ]
+    },
+    "utility_classes": {
+      "tokens": 544,
+      "utility": 12,
+      "share": 0.02
+    },
+    "embedded_assets": {
+      "bytes": 0,
+      "authored_style_bytes": 0,
+      "authored_style_share_pct": 0,
+      "markup_bytes": 0,
+      "markup_share_pct": 0,
+      "quarantined_bytes": 0,
+      "kinds": {}
+    },
+    "craft": {
+      "measured": true,
+      "mode": "unknown",
+      "active_levers": 2,
+      "lever_count": 5,
+      "levers": {
+        "typeface": false,
+        "display_scale": false,
+        "material": true,
+        "motion": true,
+        "evidence": false
+      },
+      "material_techniques": [
+        "gradients",
+        "blur"
+      ],
+      "material_depth": 2,
+      "browser_surfaces": {
+        "count": 2,
+        "present": [
+          ":focus-visible",
+          "tabular numerals"
+        ]
+      },
+      "weight": {
+        "scored": true,
+        "score": 30,
+        "bar": 60,
+        "register": null,
+        "applicable_axes": [
+          "typography",
+          "atmosphere",
+          "motion",
+          "composition",
+          "media"
+        ],
+        "limitation": "Technique coverage, not an aesthetic verdict. Inspect hierarchy, composition and domain fit in the browser.",
+        "grades": {
+          "typography": 0,
+          "atmosphere": 1,
+          "motion": 1,
+          "composition": 1,
+          "media": 0
+        },
+        "signals": {
+          "hover_transforms": 0,
+          "atmospheric_layers": 0,
+          "big_blurs": 0,
+          "overlap_signals": 7,
+          "media_cover": 0,
+          "tracked_caps": 9,
+          "italic_contrast": false,
+          "weight_steps": 5
+        }
+      },
+      "precision": {
+        "scored": false,
+        "reason": "unknown surface: the premium axis is weight, not precision"
+      },
+      "unapplied_effects": [],
+      "gradient_count": 2,
+      "layered_shadow_declarations": 0,
+      "grain_noise": false,
+      "blend_modes": 0,
+      "mask_layers": 0,
+      "modern_color_functions": 0,
+      "background_images": 0,
+      "transition_declarations": 1,
+      "scroll_reveal": false,
+      "modern_css": [
+        "fluid clamp() type",
+        "logical properties"
+      ],
+      "modern_css_capabilities": {
+        "features": [
+          "fluid clamp() type",
+          "logical properties"
+        ],
+        "capabilities": {
+          "architecture": {
+            "present": [],
+            "count": 0,
+            "active": false
+          },
+          "responsive": {
+            "present": [
+              "fluid clamp() type",
+              "logical properties"
+            ],
+            "count": 2,
+            "active": true
+          },
+          "color": {
+            "present": [],
+            "count": 0,
+            "active": false
+          },
+          "typography": {
+            "present": [],
+            "count": 0,
+            "active": false
+          },
+          "interaction": {
+            "present": [],
+            "count": 0,
+            "active": false
+          },
+          "motion": {
+            "present": [],
+            "count": 0,
+            "active": false
+          },
+          "performance": {
+            "present": [],
+            "count": 0,
+            "active": false
+          }
+        },
+        "active_capabilities": 1,
+        "capability_count": 7
+      }
+    },
+    "design_choices": {},
+    "files": [
+      "src/styles/app.css",
+      "src/styles/tokens.css",
+      "src/App.tsx",
+      "src/components/AppShell.tsx",
+      "src/components/SystemFeedback.tsx",
+      "src/features/capture/CaptureOverlay.tsx",
+      "src/features/capture/DictationOverlay.tsx",
+      "src/features/capture/FileDropHint.tsx",
+      "src/features/capture/useCapture.ts",
+      "src/features/explain/ExplainOverlay.tsx",
+      "src/features/explain/useExplain.ts",
+      "src/features/library/IdeaDetail.tsx",
+      "src/features/library/LibraryWorkspace.tsx",
+      "src/features/organize/Organization.tsx",
+      "src/features/settings/DataSettings.tsx",
+      "src/features/settings/SettingsPage.tsx",
+      "src/features/speak/AudioPlayer.tsx",
+      "src/lib/bridge.ts",
+      "src/lib/theme.ts",
+      "src/lib/types.ts",
+      "src/main.tsx"
+    ],
+    "corpus": {
+      "documents": 0,
+      "stylesheets": 2,
+      "components": 19,
+      "files_total": 21,
+      "truncated": 0
+    },
+    "conformance": {
+      "prototype": null,
+      "implementation": null,
+      "state": "not-compared",
+      "compared": [],
+      "not_compared": [
+        "craft",
+        "materials",
+        "tells",
+        "typeface",
+        "display type",
+        "modern CSS"
+      ],
+      "regressed": [],
+      "reason": "no recorded prototype evidence for file-transcription-drop — nothing to hold the implementation to"
+    },
+    "palette_repeat": {
+      "project": "aioson-play",
+      "delta_deg": 3,
+      "reason": "same accent family with the ground polarity flipped",
+      "same_face": false,
+      "same_composition": false,
+      "same_material": false,
+      "same_motion": false
+    },
+    "fingerprint_recorded": true,
+    "assurance": {
+      "verdict": "pass",
+      "reasons": [],
+      "static_craft_verified": true,
+      "runtime_craft_verified": false
+    }
+  },
+  "exitCode": 0,
+  "measured_at": "2026-11-13T21:13:38.573Z"
+}

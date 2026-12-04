@@ -5,6 +5,7 @@
 //! the repository root is IDE metadata only.
 
 pub mod audio_capture;
+pub mod audio_import;
 pub mod desktop;
 pub mod error;
 pub mod explain;
@@ -159,6 +160,9 @@ struct LevelEvent {
 }
 
 fn broadcast(app: &AppHandle, snapshot: &QuickFlowSnapshot) {
+    if desktop::broadcast_dictation(app, snapshot) {
+        return;
+    }
     if let Err(error) = app.emit(EVENT_FLOW_STATE, snapshot) {
         tracing::warn!(target: "flow", error = %error, "state broadcast failed");
     }
@@ -1152,6 +1156,14 @@ pub(crate) async fn begin_capture_with_target(
     app: AppHandle,
     target: Option<text_insertion::InsertionTarget>,
 ) -> AppResult<QuickFlowSnapshot> {
+    begin_capture_in_mode(app, target, false).await
+}
+
+pub(crate) async fn begin_capture_in_mode(
+    app: AppHandle,
+    target: Option<text_insertion::InsertionTarget>,
+    dictation: bool,
+) -> AppResult<QuickFlowSnapshot> {
     let state = app.state::<AppState>();
 
     {
@@ -1160,6 +1172,12 @@ pub(crate) async fn begin_capture_with_target(
             let snapshot = flow.snapshot();
             let busy = snapshot.busy_reason.clone();
             drop(flow);
+            if dictation {
+                return Err(AppError::with_message(
+                    ErrorCode::FlowBusy,
+                    "Conclua ou feche a captura aberta no AudioText antes de iniciar outro ditado.",
+                ));
+            }
             desktop::focus_main_window(&app);
             broadcast(&app, &snapshot);
             if let Some(reason) = busy.as_deref() {
@@ -1169,6 +1187,14 @@ pub(crate) async fn begin_capture_with_target(
         }
         let can_insert = state.insertion.replace(target);
         flow.set_can_insert(can_insert);
+        state_for_dictation(&app, dictation);
+    }
+
+    if dictation {
+        if let Err(error) = desktop::prepare_dictation(&app).await {
+            state.flow.lock().await.acquisition_failed();
+            return fail_capture(&app, &state, error).await;
+        }
     }
 
     // The coordinator is now claimed. Every exit from here must either enter
@@ -1191,6 +1217,7 @@ pub(crate) async fn begin_capture_with_target(
                 );
             }),
         )
+        .map_err(desktop::capture_access_error)
     })
     .await
     .unwrap_or_else(|error| {
@@ -1218,13 +1245,127 @@ pub(crate) async fn begin_capture_with_target(
     let snapshot = flow.snapshot();
     drop(flow);
 
-    desktop::focus_main_window(&app);
+    if !dictation {
+        desktop::focus_main_window(&app);
+    }
     broadcast(&app, &snapshot);
     if started {
         // Cloned rather than moved: `state` still borrows `app` in this scope.
         spawn_capture_watchdog(app.clone());
     }
     Ok(snapshot)
+}
+
+fn state_for_dictation(app: &AppHandle, active: bool) {
+    app.state::<desktop::DictationState>()
+        .active
+        .store(active, std::sync::atomic::Ordering::Release);
+}
+
+/// Transcribes an audio or video file dropped on the main window (simple plan
+/// `file-transcription-drop`).
+///
+/// The path comes from the native drop event, never from the webview: no
+/// command accepts a filesystem path from the frontend, so the window still
+/// cannot ask Rust to read an arbitrary file. Once decoded, the audio enters
+/// the capture flow at Transcribing, and every later step — result, Retry,
+/// Save, Keep, Copy, Cancel — is the capture's own.
+pub(crate) async fn begin_file_import(app: AppHandle, paths: Vec<std::path::PathBuf>) {
+    let mut paths = paths.into_iter();
+    let Some(path) = paths.next() else {
+        return;
+    };
+    let ignored = paths.count();
+
+    let state = app.state::<AppState>();
+    {
+        let mut flow = state.flow.lock().await;
+        // Same claim as every capture gesture, so a drop can never start a
+        // parallel job beside a recording or an explanation.
+        if let GestureOutcome::AlreadyActive(_) = flow.request_capture() {
+            let snapshot = flow.snapshot();
+            drop(flow);
+            broadcast(&app, &snapshot);
+            notify(
+                &app,
+                "Conclua ou feche o fluxo aberto antes de transcrever um arquivo.",
+            );
+            return;
+        }
+        // A file has no text field behind it and is never a dictation.
+        let can_insert = state.insertion.replace(None);
+        flow.set_can_insert(can_insert);
+        state_for_dictation(&app, false);
+    }
+
+    if ignored > 0 {
+        notify(&app, "Um arquivo por vez: transcrevendo só o primeiro.");
+    }
+
+    // Decoding half an hour of compressed audio and writing the WAV both block;
+    // neither belongs on a runtime worker.
+    let wav_path = state.temp_wav_path();
+    let target = wav_path.clone();
+    let prepared = tauri::async_runtime::spawn_blocking(move || -> AppResult<u64> {
+        let audio = audio_import::decode_file(&path, audio_import::MAX_IMPORT_DURATION)?;
+        if audio.is_silent() {
+            return Err(AppError::with_message(
+                ErrorCode::SilentCapture,
+                "O arquivo não tem som audível para transcrever.",
+            ));
+        }
+        audio.write_wav(&target)?;
+        Ok(audio.duration_ms)
+    })
+    .await
+    .unwrap_or_else(|error| {
+        // A decoder panic on a malformed file lands here, not in the process.
+        tracing::error!(target: "import", error = %error, "decode task failed");
+        Err(AppError::with_message(
+            ErrorCode::InvalidInput,
+            "Não foi possível ler este arquivo de áudio.",
+        ))
+    });
+
+    let duration_ms = match prepared {
+        Ok(duration_ms) => duration_ms,
+        Err(error) => {
+            remove_import_wav(&wav_path);
+            state.flow.lock().await.acquisition_failed();
+            tracing::info!(target: "import", code = ?error.code, "dropped file refused");
+            notify(&app, &error.message);
+            return;
+        }
+    };
+
+    {
+        let mut flow = state.flow.lock().await;
+        if flow.import_started(wav_path.clone(), duration_ms).is_err() {
+            // Exit reset the flow while the file was decoding; the user already
+            // closed what this job would reopen.
+            drop(flow);
+            remove_import_wav(&wav_path);
+            return;
+        }
+        let snapshot = flow.snapshot();
+        drop(flow);
+        desktop::focus_main_window(&app);
+        broadcast(&app, &snapshot);
+    }
+
+    if let Err(error) = transcribe_current(&app, &state).await {
+        tracing::warn!(target: "import", code = ?error.code, "file transcription did not settle");
+    }
+}
+
+fn remove_import_wav(path: &std::path::Path) {
+    if path.exists() {
+        if let Err(error) = std::fs::remove_file(path) {
+            // The temporary directory is purged at startup, so this is a delay,
+            // not a leak.
+            tracing::warn!(target: "import", kind = ?error.kind(), "temporary import audio not removed");
+        }
+    }
 }
 
 /// Watches the live recording for the two conditions the user cannot signal:
@@ -1633,8 +1774,16 @@ async fn finish_capture(app: AppHandle) -> AppResult<QuickFlowSnapshot> {
         if flow.stage() != quick_flow::CaptureStage::Recording {
             return Ok(flow.snapshot());
         }
-        flow.take_handle()
-            .ok_or_else(|| AppError::new(ErrorCode::InvalidTransition))?
+        // The hotkey and five-minute watchdog can reach Stop together.
+        let Some(handle) = flow.take_handle() else {
+            return Ok(flow.snapshot());
+        };
+        if desktop::is_dictating(&app) {
+            app.state::<desktop::DictationState>()
+                .stopping
+                .store(true, std::sync::atomic::Ordering::Release);
+        }
+        handle
     };
 
     // Joining the capture thread blocks; keep it off the async runtime.
@@ -1687,8 +1836,19 @@ async fn transcribe_current(
     app: &AppHandle,
     state: &State<'_, AppState>,
 ) -> AppResult<QuickFlowSnapshot> {
+    // Registered before the stage is read, so a Cancel that lands anywhere from
+    // here on is seen: before the check it shows as a non-Transcribing stage,
+    // after it as a wake (`QuickFlowCoordinator::cancel_signal`).
+    let signal = state.flow.lock().await.cancel_signal();
+    let cancelled = signal.notified();
+    tokio::pin!(cancelled);
+    cancelled.as_mut().enable();
+
     let wav_path = {
         let flow = state.flow.lock().await;
+        if flow.stage() != quick_flow::CaptureStage::Transcribing {
+            return Ok(flow.snapshot());
+        }
         flow.temp_wav().cloned()
     };
     let Some(wav_path) = wav_path else {
@@ -1719,7 +1879,17 @@ async fn transcribe_current(
         });
     };
 
-    match state.stt.transcribe(&wav_path).await {
+    let outcome = tokio::select! {
+        outcome = state.stt.transcribe(&wav_path) => outcome,
+        () = &mut cancelled => {
+            // Dropping the transcription future kills the sidecar through
+            // `kill_on_drop`. Whoever cancelled already reset and broadcast.
+            tracing::info!(target: "stt", "transcription cancelled; sidecar stopped");
+            return Ok(state.flow.lock().await.snapshot());
+        }
+    };
+
+    match outcome {
         Ok(transcription) => {
             let mut flow = state.flow.lock().await;
             flow.transcription_completed(transcription.text, transcription.language)?;
@@ -1730,6 +1900,7 @@ async fn transcribe_current(
                     .with_duration(started.elapsed().as_millis() as u64),
             );
             broadcast(app, &snapshot);
+            desktop::complete_dictation(app, &snapshot).await;
             Ok(snapshot)
         }
         Err(error) => {
@@ -1870,7 +2041,9 @@ async fn capture_insert(
                 flow.snapshot()
             };
             broadcast(&app, &snapshot);
-            desktop::focus_main_window(&app);
+            if !desktop::is_dictating(&app) {
+                desktop::focus_main_window(&app);
+            }
             Err(AppError::with_message(
                 ErrorCode::TextInsertionFailed,
                 failure.user_message(),
@@ -2039,6 +2212,7 @@ pub fn run() {
                 tauri::async_runtime::block_on(async { state.settings.lock().await.clone() });
             app.manage(state);
 
+            desktop::build_dictation_window(&handle)?;
             desktop::attach_window_behaviour(&handle);
             desktop::build_tray(&handle)?;
 
@@ -2055,6 +2229,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            desktop::dictation_ready,
+            desktop::dictation_cancel,
             app_snapshot,
             library_search,
             library_facets,

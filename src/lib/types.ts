@@ -65,6 +65,7 @@ export interface CaptureFailure {
     | 'model_corrupted'
     | 'transcription_timeout'
     | 'transcription_failed'
+    | 'text_insertion_failed'
     | 'storage_write_failed'
     | 'cancelled'
   /** pt-BR sentence already resolved by Rust; never a raw provider string. */

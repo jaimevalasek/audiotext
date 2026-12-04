@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppShell, type ShellRoute } from './components/AppShell'
 import { SystemFeedback, type Notice, type NoticeTone } from './components/SystemFeedback'
 import { CaptureOverlay } from './features/capture/CaptureOverlay'
+import { FileDropHint } from './features/capture/FileDropHint'
 import { useCapture } from './features/capture/useCapture'
 import { ExplainOverlay } from './features/explain/ExplainOverlay'
 import { useExplain } from './features/explain/useExplain'
@@ -736,6 +737,8 @@ export default function App() {
       </AppShell>
 
       <CaptureOverlay controller={capture} />
+
+      <FileDropHint busy={quickFlowBusy} />
 
       <ExplainOverlay
         controller={explain}

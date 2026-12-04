@@ -15,7 +15,9 @@ use crate::error::{AppError, AppResult, ErrorCode};
 use crate::explain::{ExplainFlow, ExplainSnapshot};
 use serde::Serialize;
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::Duration;
+use tokio::sync::Notify;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -104,6 +106,10 @@ pub struct QuickFlowCoordinator {
     failure: Option<CaptureFailure>,
     /// Set while a persistence is in flight, so Exit can warn about it.
     saving: bool,
+    /// Fired by `reset`. A transcription in flight waits on it so Cancel ends
+    /// the sidecar instead of letting it finish into a flow that has moved on —
+    /// where its late text could land on the next job's Transcribing stage.
+    cancel: Arc<Notify>,
     /// Projection only. The native target itself belongs to
     /// `text_insertion::InsertionCoordinator` in `AppState`.
     can_insert: bool,
@@ -130,6 +136,7 @@ impl QuickFlowCoordinator {
             result: None,
             failure: None,
             saving: false,
+            cancel: Arc::new(Notify::new()),
             can_insert: false,
             max_capture,
             busy_reason: None,
@@ -178,6 +185,12 @@ impl QuickFlowCoordinator {
 
     pub fn temp_wav(&self) -> Option<&PathBuf> {
         self.temp_wav.as_ref()
+    }
+
+    /// The signal `reset` fires. Register on it (`Notified::enable`) before
+    /// checking the stage, under the same lock, or a reset in between is missed.
+    pub fn cancel_signal(&self) -> Arc<Notify> {
+        Arc::clone(&self.cancel)
     }
 
     /// True once the live recording hit the declared ceiling on its own. The
@@ -302,6 +315,29 @@ impl QuickFlowCoordinator {
         Ok(())
     }
 
+    /// Claimed Idle -> Transcribing, for a file dropped on the window.
+    ///
+    /// A file has no recording stage: the claim `request_capture` took goes
+    /// straight to the sidecar with audio that is already on disk. Requiring the
+    /// claim means a reset during decoding (Exit) refuses the late transition
+    /// instead of reopening a flow the user already closed.
+    pub fn import_started(&mut self, wav: PathBuf, duration_ms: u64) -> AppResult<()> {
+        if self.stage != CaptureStage::Idle || !self.acquiring {
+            return Err(AppError::new(ErrorCode::InvalidTransition));
+        }
+        self.acquiring = false;
+        self.device_name = None;
+        self.result = None;
+        self.failure = None;
+        self.busy_reason = None;
+        self.temp_wav = Some(wav);
+        self.duration_ms = duration_ms;
+        self.elapsed_ms = duration_ms;
+        self.level = 0.0;
+        self.stage = CaptureStage::Transcribing;
+        Ok(())
+    }
+
     /// Retry reuses the audio still on disk: Failed -> Transcribing.
     pub fn transcription_retried(&mut self) -> AppResult<()> {
         if self.stage != CaptureStage::Failed {
@@ -383,6 +419,7 @@ impl QuickFlowCoordinator {
     /// idle" has to mean the same thing to Exit as it does to Cancel — and only
     /// one of the two can ever be active anyway.
     pub fn reset(&mut self) {
+        self.cancel.notify_waiters();
         self.explain.reset();
         if let Some(handle) = self.handle.take() {
             handle.abort();
@@ -622,6 +659,70 @@ mod tests {
             crate::explain::ExplainStage::Idle
         );
         assert!(flow.explain.source().is_none());
+    }
+
+    #[test]
+    fn a_claimed_import_goes_straight_to_transcribing() {
+        let mut flow = coordinator();
+        assert_eq!(flow.request_capture(), GestureOutcome::Started);
+
+        flow.import_started(PathBuf::from("import.wav"), 90_000)
+            .unwrap();
+
+        let snapshot = flow.snapshot();
+        assert_eq!(snapshot.capture.stage, CaptureStage::Transcribing);
+        assert_eq!(snapshot.capture.elapsed_ms, 90_000);
+        assert!(snapshot.capture.device_name.is_none());
+        assert_eq!(snapshot.active, Some(QuickFlowKind::Capture));
+        // The claim was consumed by the transition, not leaked beside it.
+        assert_eq!(
+            flow.request_capture(),
+            GestureOutcome::AlreadyActive(QuickFlowKind::Capture)
+        );
+
+        flow.transcription_completed("texto do arquivo".into(), "pt".into())
+            .unwrap();
+        let result = flow.snapshot().capture.result.expect("result");
+        assert_eq!(result.duration_ms, 90_000);
+        assert_eq!(result.final_text, "texto do arquivo");
+    }
+
+    #[test]
+    fn an_import_needs_the_claim_and_an_idle_flow() {
+        let mut flow = coordinator();
+        // No claim: a drop that lost the race to Exit must not reopen the flow.
+        assert_eq!(
+            flow.import_started(PathBuf::from("a.wav"), 10)
+                .unwrap_err()
+                .code,
+            ErrorCode::InvalidTransition
+        );
+
+        flow.enter_recording("Microfone de teste").unwrap();
+        assert_eq!(
+            flow.import_started(PathBuf::from("a.wav"), 10)
+                .unwrap_err()
+                .code,
+            ErrorCode::InvalidTransition
+        );
+    }
+
+    #[test]
+    fn reset_wakes_a_transcription_waiting_on_the_cancel_signal() {
+        use std::future::Future;
+
+        let mut flow = coordinator();
+        let signal = flow.cancel_signal();
+        let notified = signal.notified();
+        tokio::pin!(notified);
+        notified.as_mut().enable();
+
+        flow.reset();
+
+        // `enable` registered the waiter, so the wake is already recorded.
+        let waker = std::task::Waker::noop();
+        let mut context = std::task::Context::from_waker(waker);
+        assert!(notified.as_mut().poll(&mut context).is_ready());
     }
 
     #[test]
