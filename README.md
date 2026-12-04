@@ -5,26 +5,45 @@ texto editável, e você escolhe se apenas copia ou também guarda numa bibliote
 local. Um segundo gesto lê o texto atual do clipboard e devolve uma explicação
 mais humana.
 
-O aplicativo é **standalone**: não depende do AIOSON Play, não pede conta e não
-usa nuvem. Rede só é acionada quando você configura um provider externo, com
-destino e consentimento explícitos. O `manifest.json` na raiz existe apenas para
-a IDE do Play listar o projeto (`play_integration: false`); nenhum contrato de
-app Play é aplicado.
+Tudo roda na sua máquina: sem conta, sem nuvem, sem telemetria. A transcrição é
+local (whisper.cpp). Rede só é usada quando você mesmo autoriza o download do
+transcritor ou configura um provider externo de explicação.
 
-## Estado atual
+> **Status:** em desenvolvimento ativo (v0.3.0). Só Windows 11 x64. Ainda não há
+> instalador assinado publicado — para usar, compile a partir do código.
 
-| Fase | Escopo | Situação |
-|---|---|---|
-| 1 | Tray, atalhos, captura de voz até texto copiável ou salvo | em implementação |
-| 2 | Clipboard até explicação segura | não iniciada |
-| 3 | Biblioteca pesquisável, recuperável e exportável | não iniciada |
-| 4 | Fala pt-BR e gestão de providers | não iniciada |
-| 5 | Fidelidade, acessibilidade, budgets e instalador | não iniciada |
+## O que faz
+
+| Gesto | Resultado |
+|---|---|
+| **Ctrl+Alt+G** (configurável) | Grava de qualquer lugar; o texto aparece para revisar, copiar ou salvar |
+| **Ctrl+Alt+D** | Ditado global: fala e o texto é colado no campo que está em foco |
+| **Ctrl+Alt+E** (configurável) | Explica o texto que está no clipboard |
+| Arrastar um arquivo para a janela | Transcreve WAV, MP3, M4A, MP4, AAC, FLAC ou OGG, até 30 minutos |
+
+Além disso:
+
+- **Biblioteca** local pesquisável, com organização, recuperação e
+  exportação/restauração em pacote de backup;
+- **Explicação** por qualquer endpoint compatível com a API de chat da OpenAI
+  (local via `http://localhost` ou remoto via HTTPS); a chave fica no
+  Gerenciador de Credenciais do Windows;
+- **Áudio descartado por padrão**: só vira arquivo o que você marcar como Keep.
+
+### Ainda não pronto
+
+- **Leitura em voz alta (pt-BR):** a interface e a segmentação existem, mas
+  nenhum motor de fala foi aprovado ainda — o app mostra o estado
+  "indisponível" em vez de fingir.
+- **Escolha do modelo Whisper:** depende de um benchmark com corpus pt-BR real
+  (ver `tests/fixtures/stt/README.md`). Até lá o padrão é a variante menor.
+- **Opus** (`.opus`, áudios de WhatsApp/Telegram) ainda não é aceito no
+  arrastar-e-soltar.
 
 ## Requisitos
 
 - Windows 11 x64
-- Rust 1.82+ (`rustc`, `cargo`)
+- Rust 1.85+ (`rustc`, `cargo`)
 - Node 20.19+ e npm
 - WebView2 Runtime (já presente no Windows 11)
 
@@ -35,11 +54,24 @@ cargo install tauri-driver --locked
 # Microsoft Edge WebDriver (msedgedriver) compatível com o WebView2 instalado
 ```
 
+## Começando
+
+```powershell
+git clone https://github.com/jaimevalasek/audiotext.git
+cd audiotext
+npm ci
+npm run build:dry-run     # mostra as decisões de recurso sem compilar
+npm run tauri:dev         # aplicativo real, com tray e atalhos
+```
+
+Na primeira transcrição o app pede consentimento para baixar o transcritor
+(veja [Transcritor local](#transcritor-local)).
+
 ## Regra de build — leia antes do primeiro comando
 
-**`scripts/build-windows.ps1` é o único entry point autorizado** para dev,
-testes compilados, lint e bundle. Rust e Tauri conseguem esgotar a memória desta
-máquina e derrubar o desktop junto. O coordenador:
+**`scripts/build-windows.ps1` é o único entry point suportado** para dev,
+testes compilados, lint e bundle. Compilar Rust + Tauri consome muita memória e
+pode travar uma máquina modesta; o coordenador existe para evitar isso:
 
 - recusa iniciar abaixo de **5 GiB de RAM livre** ou **12 GiB de disco livre**;
 - serializa compilações com um mutex — nunca duas ao mesmo tempo;
@@ -50,14 +82,8 @@ máquina e derrubar o desktop junto. O coordenador:
 - promove o instalador para `artifacts/windows/<versão>` só depois de sucesso,
   preservando versões anteriores.
 
-Os pisos são o controle. Não os reduza e não chame `cargo` ou `vite` direto para
-"fazer passar" — se o build for recusado, feche aplicações e repita o comando.
-
-```powershell
-npm ci
-npm run build:dry-run     # mostra as decisões de recurso sem compilar
-npm run tauri:dev         # aplicativo real, com tray e atalhos
-```
+Se o build for recusado, feche aplicações e repita o comando em vez de chamar
+`cargo` ou `vite` direto.
 
 ## Comandos
 
@@ -76,9 +102,9 @@ npm run tauri:dev         # aplicativo real, com tray e atalhos
 Os scripts `*:inner` existem só para o processo filho já protegido pelo
 coordenador. Não os invoque diretamente.
 
-`npm run dev` sobe apenas o Vite. Serve para a preview embutida da IDE do Play e
-respeita `process.env.PORT`. Ele **não** prova tray, atalhos, áudio, clipboard,
-keyring nem instalador — nenhuma evidência de aceite sai dali.
+`npm run dev` sobe apenas o Vite (respeita `process.env.PORT`). Serve para
+iterar na UI, mas **não** exercita tray, atalhos, áudio, clipboard, keyring nem
+instalador.
 
 ## Onde ficam os seus dados
 
@@ -94,9 +120,8 @@ tmp-audio/           áudio temporário; limpo a cada inicialização
 models/              transcritor e modelos baixados sob consentimento
 ```
 
-Áudio de captura é **descartado por padrão**. Só o que você marcar como Keep no
-resultado vira arquivo. Segredos ficam no Gerenciador de Credenciais do Windows,
-nunca no banco, no backup ou nos logs.
+Segredos ficam no Gerenciador de Credenciais do Windows, nunca no banco, no
+backup ou nos logs.
 
 ## Transcritor local
 
@@ -112,19 +137,19 @@ O download só começa após consentimento explícito, transmite para um arquivo
 `.part`, é verificado contra o checksum e só então é promovido. Um checksum que
 não bate descarta o `.part` e preserva qualquer versão anterior já verificada.
 
-A escolha entre as duas variantes ainda **não foi feita**: depende de um corpus
-pt-BR gravado pelo owner (ver `tests/fixtures/stt/README.md`). Até lá o app usa a
-menor variante como padrão, sem afirmar aprovação em nenhum gate.
-
 ## Estrutura
 
 ```
 src/                  React 19 + TypeScript — envia intenções, renderiza projeções
   lib/bridge.ts       única porta para o Rust
-  features/capture/   fluxo rápido de voz
+  features/           captura, ditado, explicação, biblioteca, organização,
+                      configurações e fala
 src-tauri/src/        núcleo Rust — áudio, STT, storage, tray, atalhos
   quick_flow.rs       coordenador: um fluxo rápido por vez
-  storage/            SQLite e ciclo de vida do áudio
+  text_insertion.rs   colagem do ditado no campo em foco
+  audio_import.rs     decodificação de arquivos arrastados
+  providers/          STT, LLM, TTS e segredos
+  storage/            SQLite, backup e ciclo de vida do áudio
 scripts/              coordenador de build e verificação de bundle
 tests/e2e/            WebdriverIO sobre o binário real
 ```
@@ -132,9 +157,22 @@ tests/e2e/            WebdriverIO sobre o binário real
 O frontend não recebe capability de filesystem, shell, clipboard ou segredo. Não
 há plugin shell.
 
+As pastas `.aioson/`, `agents/` e os arquivos `AGENTS.md`, `CLAUDE.md` e
+`OPENCODE.md` são ferramental de desenvolvimento assistido por IA (AIOSON) e não fazem parte
+do aplicativo. O
+`manifest.json` na raiz só serve para a IDE do AIOSON Play listar o projeto
+(`play_integration: false`).
+
 ## Distribuição
 
 Instalador NSIS per-user, identificador `com.aioson.audiotext`, sem
-auto-updater. Atualizar é instalar a nova versão; os dados acima são preservados.
-Assinatura Authenticode e canal de distribuição são requisitos externos: o
-instalador local sem assinatura serve para QA e não autoriza publicação.
+auto-updater. Atualizar é instalar a nova versão; os dados acima são
+preservados. O instalador gerado localmente não é assinado (Authenticode), então
+o Windows SmartScreen vai avisar ao executá-lo.
+
+## Licença
+
+[MIT](LICENSE) © 2026 Jaime Marcelo Valasek.
+
+Componentes de terceiros distribuídos com o app ou baixados por ele mantêm suas
+próprias licenças — veja [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

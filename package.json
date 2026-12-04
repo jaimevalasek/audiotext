@@ -4,7 +4,7 @@
   "description": "Central pessoal de voz e texto para Windows 11, standalone, com nucleo em Rust.",
   "private": true,
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=20.19"
   },

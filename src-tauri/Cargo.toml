@@ -2,6 +2,8 @@
 name = "aioson-audiotext"
 version = "0.3.0"
 description = "Central pessoal de voz e texto para Windows 11"
+license = "MIT"
+repository = "https://github.com/jaimevalasek/audiotext"
 edition = "2021"
 rust-version = "1.85"
 publish = false
